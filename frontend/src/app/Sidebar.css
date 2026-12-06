@@ -1,0 +1,68 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px;
+  background: var(--ink);
+  color: var(--sea-mist);
+}
+
+.sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 28px;
+}
+
+.sidebar-wordmark {
+  font: 600 20px/24px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--white);
+}
+
+.sidebar-caption {
+  font: italic 400 15px/20px var(--serif);
+  color: var(--sea-mist);
+}
+
+.sidebar-nav {
+  list-style: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-pill);
+  color: var(--sea-mist);
+  font-weight: 500;
+}
+
+.sidebar-link:hover {
+  text-decoration: none;
+  background: rgb(205 216 219 / 10%);
+}
+
+.sidebar-link.active {
+  background: var(--sea-green);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-link:focus-visible {
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--sea-green);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px;
+  font: 500 12px/16px var(--mono);
+  color: var(--ink-faint);
+}

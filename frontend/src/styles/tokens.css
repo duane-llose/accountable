@@ -1,0 +1,79 @@
+/* Every color, radius, shadow and type size used by the app. Nothing else
+   in the code uses raw hex values. */
+:root {
+  /* Surfaces and ink */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: #4f6e78;
+  --ink-faint: #8fa9b1;
+  --sunken: #e4ebed;
+  --line: #e1e8ea;
+  --control-edge: #9fb3b9;
+  --white: #ffffff;
+
+  /* Brand colors (fills, with Midnight text unless noted) */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --sea-mist: #cdd8db;
+
+  /* Darker shades for text and fine lines, 4.5:1 or better on white */
+  --sea-green-text: #047a5c;
+  --marigold-text: #8a5b00;
+  --coral-text: #a8411c;
+  --cerulean-text: #0e6f8f;
+  --raspberry-text: #c42752;
+
+  /* Soft tints for badges */
+  --raspberry-tint: #fde7ed;
+  --marigold-tint: #fff1d3;
+  --sea-green-tint: #dcf8ef;
+  --cerulean-tint: #e1f1f7;
+
+  /* Chart colors (validated against white) */
+  --chart-new: #05a57b;
+  --chart-qualified: #e0a21f;
+  --chart-proposal: #e25a3f;
+  --chart-negotiation: #118ab2;
+  --chart-won: #073b4c;
+  --chart-revenue: #118ab2;
+  --chart-deals: #05a57b;
+  --chart-deals-partial: #9ee3cf;
+  --chart-grid: #e1e8ea;
+
+  /* Overlays */
+  --scrim: rgb(7 59 76 / 40%);
+
+  /* Fonts */
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Type sizes: size/line-height */
+  --text-title: 600 28px/36px var(--sans);
+  --text-section: 600 16px/24px var(--sans);
+  --text-body: 400 14px/20px var(--sans);
+  --text-label: 500 12px/16px var(--sans);
+  --text-small: 400 13px/18px var(--sans);
+
+  /* Radii */
+  --radius-panel: 12px;
+  --radius-card: 8px;
+  --radius-button: 8px;
+  --radius-dialog: 16px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow: 0 1px 2px rgb(7 59 76 / 6%), 0 8px 24px rgb(7 59 76 / 4%);
+  --shadow-card: 0 1px 2px rgb(7 59 76 / 8%);
+  --shadow-lift: 0 12px 28px rgb(7 59 76 / 22%);
+  --shadow-dialog: 0 24px 60px rgb(7 59 76 / 24%);
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --content-max: 1440px;
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 4px var(--cerulean);
+}

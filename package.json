@@ -1,0 +1,26 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accountable: a sales CRM that runs on your own computer",
+  "workspaces": [
+    "frontend",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "npm run test:unit && npm run test:backend && npm run test:e2e",
+    "test:unit": "npm run test:unit -w frontend",
+    "test:backend": "uv run pytest",
+    "test:e2e": "npm test -w e2e",
+    "seed": "node scripts/seed.mjs",
+    "gen:api": "node scripts/gen-api.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "openapi-typescript": "^7.13.0"
+  }
+}

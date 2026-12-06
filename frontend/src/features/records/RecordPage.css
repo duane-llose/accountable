@@ -1,0 +1,211 @@
+.record-header {
+  padding: 18px 24px 22px;
+  margin-bottom: 20px;
+}
+
+.record-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: var(--text-small);
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.record-back:hover {
+  color: var(--cerulean-text);
+}
+
+.record-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.record-header-text {
+  min-width: 0;
+}
+
+.record-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+}
+
+.record-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.record-facts li + li::before {
+  content: '\00b7';
+  margin: 0 10px;
+  color: var(--ink-faint);
+}
+
+.record-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.record-side {
+  display: grid;
+  gap: 20px;
+}
+
+.detail-list {
+  margin: 0;
+  display: grid;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.detail-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.detail-row dt {
+  color: var(--ink-muted);
+}
+
+.detail-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.detail-row dd .mono {
+  white-space: nowrap;
+}
+
+.linked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.linked-list > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.linked-list > li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.linked-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.linked-main a {
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linked-main a:hover {
+  color: var(--cerulean-text);
+}
+
+.linked-sub {
+  font: var(--text-small);
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linked-figure {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.linked-empty {
+  margin: 0;
+}
+
+/* Stage control on the deal page */
+.stage-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+
+.stage-control-label {
+  font: var(--text-label);
+  color: var(--ink-muted);
+  margin-right: 6px;
+}
+
+.stage-step {
+  font: 500 13px/18px var(--sans);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+/* The current stage takes its badge color; the others are outlined. */
+.stage-step:not([data-state='on']) {
+  border-color: var(--control-edge);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.stage-step:not([data-state='on'], :disabled):hover {
+  background: var(--sunken);
+}
+
+.stage-step:disabled {
+  cursor: default;
+}
+
+.stage-step[data-state='on'] {
+  font-weight: 600;
+}
+
+.stage-gap {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  margin: 0 6px;
+}
+
+@media (max-width: 1080px) {
+  .record-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.record-header-skeleton {
+  margin-bottom: 20px;
+}

@@ -1,0 +1,245 @@
+.open-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 22px;
+  margin-bottom: 20px;
+}
+
+.open-totals-figures {
+  display: flex;
+  gap: 40px;
+  margin: 0;
+}
+
+.open-totals-figures > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.open-totals-figures dt {
+  color: var(--ink-muted);
+}
+
+.open-totals-figures dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.open-totals .panel-note {
+  margin: 0;
+}
+
+/* Six equal columns, 176px at least; narrower windows scroll sideways. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(176px, 1fr));
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.board-column {
+  background: var(--sunken);
+  border-radius: 12px;
+  padding: 10px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  transition: box-shadow 120ms ease;
+}
+
+.board-column.is-target {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cerulean) 40%, transparent);
+}
+
+.board-column-head {
+  padding: 2px 6px 4px;
+}
+
+.board-column-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.board-column-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.board-column-value {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-column-sub {
+  font: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.board-column-note {
+  margin-top: 10px;
+  font: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.board-column-note a {
+  font-weight: 600;
+}
+
+.board-column-cards {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.deal-card {
+  position: relative;
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 10px 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  text-align: left;
+}
+
+.deal-card:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.deal-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.deal-card.is-placeholder {
+  opacity: 0.35;
+}
+
+/* Lifted and tilted while dragged (R29). */
+.deal-card.is-overlay {
+  cursor: grabbing;
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lift);
+}
+
+.deal-card-name {
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.deal-card-org {
+  font: var(--text-small);
+  color: var(--ink-muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deal-card-figures {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.deal-card-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.deal-card-date {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.deal-card.is-late .deal-card-date {
+  color: var(--raspberry-text);
+  font-weight: 600;
+}
+
+.deal-card-contact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font: var(--text-small);
+  min-width: 0;
+}
+
+.deal-card-contact-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.deal-card-contact .muted {
+  flex: 1;
+}
+
+.deal-card-contact .badge {
+  margin-left: auto;
+}
+
+/* Where the card will land: a 2px Cerulean line between cards. */
+/* The drop line: 2px of Cerulean in the gap between two cards, drawn by the
+   card below it (or above it, at the end of a column). */
+.deal-card[data-drop]::before,
+.board-column-cards[data-drop]::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cerulean);
+  pointer-events: none;
+}
+
+.deal-card[data-drop='before']::before {
+  top: -5px;
+}
+
+.deal-card[data-drop='after']::before {
+  bottom: -5px;
+}
+
+.board-column-cards[data-drop]::before {
+  top: 4px;
+}
+
+.board-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-button);
+  color: var(--ink-muted);
+  font: 500 13px/18px var(--sans);
+}
+
+.board-add:hover {
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+  color: var(--ink);
+}

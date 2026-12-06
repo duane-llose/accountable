@@ -1,0 +1,405 @@
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+
+/* Row 1: tiles */
+.tile {
+  grid-column: span 3;
+  padding: 18px 22px 20px;
+  align-self: stretch;
+}
+
+.tile-label {
+  font: 500 13px/18px var(--sans);
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.tile-figure {
+  font: 600 32px/40px var(--mono);
+  letter-spacing: -0.02em;
+  margin: 6px 0 4px;
+}
+
+.tile-alert {
+  color: var(--raspberry-text);
+}
+
+.tile-figure-word {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.tile-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.tile-note b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Charts */
+.chart-box {
+  position: relative;
+}
+
+.chart-box .recharts-surface:focus,
+.chart-box .recharts-wrapper:focus {
+  outline: none;
+}
+
+.chart-tip {
+  background: var(--ink);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow-lift);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip-title {
+  font: 500 12px/16px var(--sans);
+  color: var(--sea-mist);
+}
+
+.chart-tip-value {
+  font: 600 13px/18px var(--mono);
+  margin-top: 2px;
+}
+
+.chart-tip-detail {
+  font: 400 12px/16px var(--sans);
+  color: var(--sea-mist);
+  margin-top: 2px;
+}
+
+.data-table.compact td,
+.data-table.compact th {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* Row 3: open pipeline by stage */
+.seg-wrap {
+  position: relative;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  height: 40px;
+  margin: 10px 0 16px;
+}
+
+.seg-part {
+  border-radius: 4px;
+  min-width: 4px;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+}
+
+.seg-part:hover,
+.seg-part:focus-visible {
+  filter: brightness(1.06);
+}
+
+.seg-part:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.seg-tip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.seg-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.seg-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.seg-key:hover {
+  color: var(--cerulean-text);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.seg-count {
+  font-weight: 500;
+}
+
+.seg-value {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.seg-expected {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.seg-expected .mono {
+  color: var(--ink);
+}
+
+.seg-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.seg-foot > div {
+  background: var(--page);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.seg-foot > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seg-foot b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Row 3: funnel */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.funnel-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+}
+
+.funnel-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.funnel-name {
+  font-weight: 600;
+}
+
+.funnel-bar {
+  position: relative;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.funnel-bar > span:first-child {
+  height: 100%;
+  border-radius: 4px;
+  min-width: 4px;
+}
+
+.funnel-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.funnel-fig {
+  display: grid;
+  text-align: right;
+  font: 600 13px/18px var(--mono);
+}
+
+.funnel-share {
+  font: 400 12px/16px var(--sans);
+  color: var(--ink-muted);
+}
+
+/* Row 4: follow-ups */
+.fu-scroll {
+  /* About 12 rows, then the list scrolls (R38). */
+  max-height: 640px;
+  overflow-y: auto;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+
+.fu-heading {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/16px var(--sans);
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 0 6px;
+  margin: 0;
+}
+
+.fu-group:first-child .fu-heading {
+  padding-top: 0;
+}
+
+.fu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.fu-text {
+  font-weight: 500;
+}
+
+.fu-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--cerulean-text);
+}
+
+/* Row 4: recent activity */
+.ra-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ra-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ra-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ra-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sunken);
+  flex: none;
+}
+
+.ra-row.is-stage .ra-icon {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--sea-mist);
+  color: var(--ink-muted);
+}
+
+.ra-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ra-title {
+  font-weight: 600;
+}
+
+.ra-title .ra-who {
+  color: var(--ink);
+}
+
+.ra-title .ra-who:hover {
+  color: var(--cerulean-text);
+}
+
+.ra-title a:not(.ra-who) {
+  font-weight: 400;
+}
+
+.ra-row.is-stage .ra-title {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.ra-sep {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.ra-detail {
+  color: var(--ink-muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ra-when {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .tile { grid-column: span 6; }
+  .span-8, .span-4, .span-6 { grid-column: span 12; }
+}

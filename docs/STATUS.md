@@ -1,7 +1,60 @@
-The project has not yet started: no code has been written.
+All ten phases of `docs/plan.md` are done. The app is complete against `docs/spec.md`, with the known gaps listed at the end.
 
-- Intent: `docs/intent.md` has been clarified through an interview with the user (delete rules, required links, stage probabilities, activity links, pipeline Won/Lost columns, close dates, organization timeline, sample data business, scale, browsers and dashboard period).
-- Spec: `docs/spec.md` sets out the MVP's requirements (R1 to R48) and its design: data model, API, libraries, brand-based visual design and tests. It opens with 15 concerns, each with the assumption made, to review before building starts.
-- Mockups: `docs/mockups/` has three design options for the dashboard and pipeline, each an HTML file with a screenshot beside it: A Harbor (the spec as written, Midnight sidebar), B Ledger (top bar and a day rail) and C Console (icon rail and a Midnight hero panel). They use made-up sample data and load the brand fonts from Google Fonts, unlike the app itself.
-- Design choice: mockup A (Harbor) was chosen, and `docs/spec.md` now matches it: dashboard grid, tile contents, chart details, the open pipeline's late and closing-this-month figures, card layout, column widths, new deals at the bottom of a column, and wording.
-- Plan: `docs/plan.md` sets out the build in ten phases (skeleton and commands, backend data and deletes, positions and pipeline, dashboard and seed data, frontend foundations, tables and forms, record pages and activities, pipeline board, dashboard, finish and prove), with the files that change, the risks and the unit and end-to-end tests that prove it. No code has been written yet.
+## How to run
+
+Prerequisites: Node 24 or later, and [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself). Nothing else, and no internet once dependencies are installed.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Installs anything missing (`npm install`, `uv sync`), starts the API on port 8000 and the app on 5173, and opens the dashboard. The first start creates `data/accountable.db` with sample data. |
+| `npm run seed` | Resets the database to fresh sample data. Stop the app first; it refuses while port 8000 is in use. |
+| `npm run seed -- --large` | Loads the performance data set: 1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities. |
+| `npm test` | Vitest, then pytest, then Playwright. None of them touch `data/accountable.db`. |
+| `npm run gen:api` | Regenerates the frontend's API types from the backend's OpenAPI schema, after an API change. |
+
+The first `npm test` on a new machine needs Playwright's browser: `npx playwright install chromium`.
+
+## Done
+
+- **Phase 1, skeleton and commands:** root `package.json` with `frontend` and `e2e` workspaces, `pyproject.toml` with uv, the FastAPI app with `{ "detail": ... }` errors (422 adds `errors` per field), the branded shell, and the commands above.
+- **Phase 2, data model, CRUD and deletes:** the four tables with check constraints and indexes, `foreign_keys` and WAL on every connection; organizations, contacts and deals with search, sort, filter and paging; `change_stage()` as the single path for stage changes; activities; delete rules in one transaction with delete-impact counts; picker options.
+- **Phase 3, positions, timelines, follow-ups, pipeline:** `POST /deals/{id}/move` with midpoint, top and bottom rules and renumbering; timelines with cursor paging; `GET /follow-ups`; `GET /pipeline` with the 90-day window for Won and Lost.
+- **Phase 4, dashboard API, seed data and speed:** `GET /dashboard` with every figure computed in SQL; the sample and large data sets.
+- **Phase 5, frontend foundations:** brand tokens and fonts, the API client with typed errors, query keys with one invalidation map, URL state for tables, and the shared components.
+- **Phase 6, tables, forms and deleting:** Organizations, Contacts and Deals tables with search, sort, filters, paging and URL state; forms in dialogs with field and server errors; the delete flow with impact wording.
+- **Phase 7, record pages, timelines and activities:** organization, contact and deal pages with details, linked records and a timeline; logging, editing and deleting activities; follow-up checkboxes; the deal page's stage control.
+- **Phase 8, pipeline board:** six columns with totals; the open pipeline above them; drag and drop by mouse or keyboard, shown at once and rolled back with an error message if the server refuses; Add deal in each column.
+- **Phase 9, dashboard:** the four tiles; revenue and deals won by month; the open pipeline by stage; the sales funnel; follow-ups by group with checkboxes; recent activity. Every chart has a tooltip with exact figures and a "View as table" toggle, and every change refreshes the dashboard without a reload.
+- **Phase 10, finish and prove:**
+  - Performance pass on the large data set, with these fixes:
+    - Recent activity takes each kind's newest entries from its index before merging.
+    - Follow-ups use the partial index of open follow-ups (dashboard query 99 ms to 24 ms).
+    - Icon buttons share one tooltip layer (`TipLayer`) instead of a Radix tooltip each.
+    - The pipeline's columns and cards are memoized, columns are the only drop targets, and the drop line is drawn by a card's `data-drop` attribute rather than an inserted element. Moving within a column went from redrawing all 1,392 cards on every change of place to redrawing about two.
+  - A "Page not found" page for unknown addresses, and an app-level error page in place of React Router's developer page.
+  - The walkthrough (SC8) of every section and action, a visual pass over every screen together, and `npm run seed` afterwards.
+- **Tests:** 158 pytest tests, 93 Vitest tests and 39 Playwright tests, all passing.
+
+## Performance on the large data set
+
+Measured on a production build in Playwright's Chromium, on a 4-core machine that had another process using about two cores throughout:
+
+| Requirement (R45) | Target | Measured |
+|---|---|---|
+| API calls | 300 ms | 8 to 140 ms through the dev proxy; the dashboard usually 35 to 60 ms |
+| Table pages, data to rows | 100 ms | 43 to 118 ms, mostly under 100 |
+| Dashboard load | 1 s | 480 to 700 ms |
+| Pipeline drag | one frame | Moving within a column keeps up with the display (median 16.7 ms frames). See the known gaps. |
+
+## Known gaps
+
+- **Pipeline drag on the large data set:** picking up a card and crossing into another column each cause one slow frame (50 to 130 ms here) with 1,392 cards on the board. dnd-kit redraws every draggable when the column under the pointer changes. Removing that would need cards that aren't each a dnd-kit draggable, or a windowed board.
+- Google Chrome and Microsoft Edge aren't installed on the development machine, so every browser test and check ran in Playwright's Chromium. The config adds Chrome and Edge projects automatically where they're installed.
+- The OpenAPI schema still names FastAPI's default `HTTPValidationError` for 422 responses, though the API returns its own `{ detail, errors }` shape.
+- The production build warns about a JavaScript chunk over 500 kB (1.25 MB, 371 kB gzipped). It loads from the local machine, so this has no visible effect.
+
+## Notes
+
+- The end-to-end tests serve a production build (`vite build`, then `vite preview` on port 5174 with the same `/api` proxy), so they run alongside `npm run dev`. Their fixture fetches local requests through Playwright, because Chromium aborts page loads with `ERR_NETWORK_CHANGED` whenever a network interface comes or goes (Docker containers restarting, a VPN).
+- The API is in cents (`value_cents`, `expected_cents`); the UI shows whole dollars. Contacts' timelines show their activities; stage changes appear on deal and organization timelines.
+- Tests fix the date with `ACCOUNTABLE_TODAY=2026-06-15`; `npm run dev` uses the real date.
