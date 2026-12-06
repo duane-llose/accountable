@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, Pencil, Phone, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRight, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { TimelineEntry as Entry } from '../api/types';
 import { addDays, formatDateTime, formatShortDate, todayIso } from '../lib/format';
@@ -7,7 +7,7 @@ import { DateBadge } from './Badge';
 import { FollowUpCheckbox } from './FollowUpCheckbox';
 import { IconButton } from './IconButton';
 
-export const ACTIVITY_ICON = { note: StickyNote, call: Phone, email: Mail } as const;
+export const ACTIVITY_ICON = { note: FileText, call: Phone, email: Mail } as const;
 
 /** "Deal created at New" or "Moved from Proposal to Negotiation". */
 export function stageChangeTitle(entry: Pick<Entry, 'from_stage' | 'to_stage'>): string {

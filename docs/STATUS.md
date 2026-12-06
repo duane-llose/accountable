@@ -9,7 +9,7 @@ Prerequisites: Node 24 or later, and [uv](https://docs.astral.sh/uv/) (it instal
 | `npm run dev` | Installs anything missing (`npm install`, `uv sync`), starts the API on port 8000 and the app on 5173, and opens the dashboard. The first start creates `data/accountable.db` with sample data. |
 | `npm run seed` | Resets the database to fresh sample data. Stop the app first; it refuses while port 8000 is in use. |
 | `npm run seed -- --large` | Loads the performance data set: 1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities. |
-| `npm test` | Vitest, then pytest, then Playwright. None of them touch `data/accountable.db`. |
+| `npm test` | Every suite: typecheck and Vitest, pytest, then typecheck and Playwright. It runs all three even if one fails, prints a summary, and exits 1 if any failed (a stray `.only` counts). None of them touch `data/accountable.db`. |
 | `npm run gen:api` | Regenerates the frontend's API types from the backend's OpenAPI schema, after an API change. |
 
 The first `npm test` on a new machine needs Playwright's browser: `npx playwright install chromium`.
@@ -33,6 +33,9 @@ The first `npm test` on a new machine needs Playwright's browser: `npx playwrigh
     - The pipeline's columns and cards are memoized, columns are the only drop targets, and the drop line is drawn by a card's `data-drop` attribute rather than an inserted element. Moving within a column went from redrawing all 1,392 cards on every change of place to redrawing about two.
   - A "Page not found" page for unknown addresses, and an app-level error page in place of React Router's developer page.
   - The walkthrough (SC8) of every section and action, a visual pass over every screen together, and `npm run seed` afterwards.
+- **Mockup comparison:** the dashboard and pipeline, screenshotted at the mockup's width beside `docs/mockups/a-harbor.html`, then brought into line:
+  - Dashboard: panels in a row share its height, soft date badges use the sans like every other badge, notes and Log activity use the file-text icon, and the revenue line sits in from the plot's edges with a dot on the labelled high point.
+  - Pipeline: the mockup's column and card spacing, mono "Expected" figures, the 90-day note's link weight, the open totals' sizes, and the dragged card's tilt.
 - **Tests:** 158 pytest tests, 93 Vitest tests and 39 Playwright tests, all passing.
 
 ## Performance on the large data set

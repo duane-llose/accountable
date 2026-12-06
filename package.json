@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "test": "npm run test:unit && npm run test:backend && npm run test:e2e",
+    "test": "node scripts/test.mjs",
     "test:unit": "npm run test:unit -w frontend",
     "test:backend": "uv run pytest",
     "test:e2e": "npm test -w e2e",

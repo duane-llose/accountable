@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import type { Ref } from '../../api/types';
 import { Button } from '../../components/Button';
@@ -15,7 +15,7 @@ export function LogActivityButton({ initial, variant = 'secondary', size = 'sm' 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant={variant} size={size} icon={Plus} onClick={() => setOpen(true)}>
+      <Button variant={variant} size={size} icon={FileText} onClick={() => setOpen(true)}>
         Log activity
       </Button>
       <ActivityForm open={open} initial={initial} onClose={() => setOpen(false)} />

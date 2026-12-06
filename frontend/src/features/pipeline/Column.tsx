@@ -50,7 +50,9 @@ export const Column = memo(function Column({ column, closedWindowDays, activeId,
         </div>
         <div className="board-column-sub" data-testid="column-expected">
           {column.open ? (
-            <>Expected {moneyShort(totals.expected_cents)}</>
+            <>
+              Expected <span className="mono">{moneyShort(totals.expected_cents)}</span>
+            </>
           ) : column.stage === 'won' ? (
             'Closed value'
           ) : (

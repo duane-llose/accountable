@@ -96,7 +96,15 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke={grid} />
-            <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={0} tickMargin={8} />
+            <XAxis
+              dataKey="label"
+              tick={axis}
+              tickLine={false}
+              axisLine={false}
+              interval={0}
+              tickMargin={8}
+              padding={{ left: 24, right: 24 }}
+            />
             <YAxis
               tick={axis}
               tickLine={false}
@@ -125,7 +133,12 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
               dataKey="solid"
               stroke={color}
               strokeWidth={2}
-              dot={false}
+              dot={(props) => {
+                // A dot on the labelled highest month, as on this month's point.
+                const row = rows[props.index as number];
+                if (!row?.tag || row.partial) return <g key={props.key} />;
+                return <circle key={props.key} cx={props.cx} cy={props.cy} r={4.5} fill={color} stroke={panel} strokeWidth={2} />;
+              }}
               activeDot={{ r: 4.5, fill: color, stroke: panel, strokeWidth: 2 }}
               isAnimationActive={false}
             >
