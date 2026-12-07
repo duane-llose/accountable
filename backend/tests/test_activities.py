@@ -94,3 +94,23 @@ def test_delete(client, make):
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 204
     assert client.get(f"/api/activities/{activity['id']}").status_code == 404
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 404
+
+
+def test_edit_without_a_time_keeps_the_exact_stored_time(client, make, engine):
+    # The API shows times to the second, so the form leaves the time out of an
+    # edit that didn't change it, and the stored time keeps its microseconds.
+    from sqlalchemy import select
+
+    from accountable.db import activities
+
+    contact = make.contact()
+    activity = make.activity(contact_id=contact["id"], occurred_at="2026-06-10T14:30:05.123456Z")
+    with engine.connect() as conn:
+        before = conn.execute(select(activities.c.occurred_at).where(activities.c.id == activity["id"])).scalar_one()
+    assert before.microsecond == 123456
+
+    response = client.patch(f"/api/activities/{activity['id']}", json={"description": "Edited"})
+    assert response.status_code == 200
+    with engine.connect() as conn:
+        after = conn.execute(select(activities.c.occurred_at).where(activities.c.id == activity["id"])).scalar_one()
+    assert after == before

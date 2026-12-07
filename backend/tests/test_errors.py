@@ -38,7 +38,7 @@ def test_unexpected_error_is_500_with_detail_and_is_logged(fixed_clock, db_file,
     def boom():
         raise RuntimeError("kaboom")
 
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(base_url="http://127.0.0.1", app=app, raise_server_exceptions=False) as client:
         with caplog.at_level(logging.ERROR, logger="accountable"):
             response = client.get("/api/boom")
     assert response.status_code == 500
@@ -53,5 +53,5 @@ def test_reset_route_absent_without_test_flag(client):
 def test_reset_route_present_with_test_flag(fixed_clock, db_file, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_TEST", "1")
     app = create_app(db_file, seed_new=False)
-    with TestClient(app) as client:
+    with TestClient(base_url="http://127.0.0.1", app=app) as client:
         assert client.post("/api/testing/reset").status_code == 204

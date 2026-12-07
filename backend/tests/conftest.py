@@ -51,7 +51,7 @@ def db_file(tmp_path):
 def client(fixed_clock, db_file, monkeypatch) -> TestClient:
     monkeypatch.delenv("ACCOUNTABLE_TEST", raising=False)
     app = create_app(db_file, seed_new=False)
-    with TestClient(app, raise_server_exceptions=False) as test_client:
+    with TestClient(base_url="http://127.0.0.1", app=app, raise_server_exceptions=False) as test_client:
         yield test_client
 
 

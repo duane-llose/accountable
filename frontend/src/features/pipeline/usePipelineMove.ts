@@ -13,6 +13,8 @@ const DEFAULT_PROBABILITY: Record<StageKey, number> = { new: 10, qualified: 25, 
 
 type Vars = { move: Move; next: Pipeline };
 
+const MOVE_KEY = ['pipeline-move'] as const;
+
 /** Moves a card: the board and its totals change at once, the server is
  * told, and if it refuses the card goes back with an error message (R29). */
 export function usePipelineMove() {
@@ -27,6 +29,7 @@ export function usePipelineMove() {
   }, [meta.data]);
 
   const mutation = useMutation({
+    mutationKey: MOVE_KEY,
     mutationFn: ({ move, next }: Vars) =>
       api.post<Deal>(`/deals/${move.dealId}/move`, { stage: move.toStage, ...neighbours(next, move.dealId) }),
     onMutate: async ({ next }: Vars) => {
@@ -39,7 +42,12 @@ export function usePipelineMove() {
       if (context?.previous) queryClient.setQueryData(keys.pipeline, context.previous);
       toast.error(errorMessage(error, "Couldn't move the deal, so it's back where it was."));
     },
-    onSettled: () => refresh(queryClient, 'deal'),
+    // With several moves in flight, only the last one to finish refreshes.
+    // An earlier one's refresh could load the board before the server has a
+    // later move, and briefly put that card back where it was.
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: MOVE_KEY }) === 1) return refresh(queryClient, 'deal');
+    },
   });
 
   return {

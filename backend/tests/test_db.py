@@ -52,9 +52,9 @@ def test_check_constraint_rejects_activity_with_no_links(engine):
 
 
 def test_data_survives_a_restart(fixed_clock, db_file):
-    with TestClient(create_app(db_file, seed_new=False)) as first:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(db_file, seed_new=False)) as first:
         created = first.post("/api/organizations", json={"name": "Larchmont Freight"}).json()
-    with TestClient(create_app(db_file, seed_new=False)) as second:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(db_file, seed_new=False)) as second:
         response = second.get(f"/api/organizations/{created['id']}")
         assert response.status_code == 200
         assert response.json()["name"] == "Larchmont Freight"

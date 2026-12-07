@@ -21,7 +21,7 @@ def large(tmp_path_factory):
     patch = pytest.MonkeyPatch()
     patch.setattr(clock, "today", lambda: TODAY)
     app = create_app(tmp_path_factory.mktemp("large") / "large.db", seed_new=False)
-    with TestClient(app) as client:
+    with TestClient(base_url="http://127.0.0.1", app=app) as client:
         seed(app.state.engine, large=True)
         yield client
     patch.undo()

@@ -80,10 +80,11 @@ export function ActivityForm({ open, entry, initial, onClose }: Props) {
       contact_id: values.contact?.id ?? null,
       deal_id: values.deal?.id ?? null,
       description: values.description,
-      // The input holds minutes only. Left as it was, a new activity is saved
-      // at the moment it's logged and an edited one keeps its exact time, so
-      // timelines stay in the order things happened.
-      occurred_at: occurredUnchanged ? (entry?.occurred_at ?? undefined) : fromLocalInput(values.occurred_at),
+      // The input holds minutes only. Left as it was, the time isn't sent: a
+      // new activity is saved at the moment it's logged, and an edited one
+      // keeps its exact stored time (the API shows times to the second, so
+      // sending that back would round it), so timelines keep their order.
+      occurred_at: occurredUnchanged ? undefined : fromLocalInput(values.occurred_at),
       follow_up_date: values.follow_up_date || null,
     };
     save.mutate(

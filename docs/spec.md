@@ -53,6 +53,8 @@ Each requirement has an ID so tests and status notes can refer to it.
   - organizations: name, website, industry
   - contacts: first name, last name, email, job title, organization name
   - deals: name, organization name, main contact name
+
+  A search of several words finds the records where every word matches one of those fields, so "Nadia Kerr" finds the contact whose first name is Nadia and last name is Kerr.
 - **R6** Clicking a column heading sorts by it: ascending, then descending. The default sort is by name for organizations and contacts, and by close date for deals.
 - **R7** Each table shows 50 rows a page, with page controls and a row count ("1–50 of 4,812"). Searching, sorting and paging are done on the server.
 - **R8** The table columns are:
@@ -107,7 +109,7 @@ Each requirement has an ID so tests and status notes can refer to it.
 - **R20** The contact page shows:
   - details (organization as a link, status, email as a `mailto:` link, phone, job title)
   - their deals
-  - their timeline, with a Log activity button
+  - their timeline, with a Log activity button. It holds the activities linked to them. Stage changes belong to deals, so they show on the deal's and the organization's timelines and not on the contact's; the contact's deals are listed on the same page.
 - **R21** The deal page shows:
   - details (organization and main contact as links, stage, value, probability, expected revenue, close date, and a Late badge if it applies)
   - a stage control to move the deal without going to the pipeline
@@ -205,6 +207,7 @@ React + Vite dev server proxies /api to the backend
 
 - The backend runs on `127.0.0.1:8000` and the frontend on `127.0.0.1:5173`. Vite proxies `/api` to the backend, so the browser only ever talks to one origin.
 - Both servers listen only on 127.0.0.1, so nothing is reachable from other computers.
+- The backend answers only requests addressed to `127.0.0.1`, `localhost` or `[::1]` (by their `Host` header) and refuses others with a 400. This stops a web page that points its own domain at 127.0.0.1 (DNS rebinding) from reading or changing the data through the browser.
 - The backend holds all the business rules: delete rules, probabilities, close dates, stage history and positions. The frontend displays data and never works out rules of its own, except for the instant pipeline totals (R29), which use the same formula.
 
 ### Repository layout
@@ -516,7 +519,7 @@ These follow the brand's tone (R48).
 ### Commands
 
 - `npm run dev`: the first-run install (concern 4), then the backend (`uv run uvicorn accountable.main:app --reload`) and Vite together through concurrently, then the browser opens at `http://127.0.0.1:5173`.
-- `npm test`: Vitest, then pytest, then Playwright. It stops with a failure if any of them fails.
+- `npm test`: Vitest, then pytest, then Playwright. It runs all three even when one fails, prints a summary, and exits with a failure if any of them failed.
 - `npm run seed`: resets `data/accountable.db` to fresh sample data. `npm run seed -- --large` loads the performance data set.
 - The database path can be changed with the `ACCOUNTABLE_DB` environment variable. The tests set it to a temporary file, so they never touch `data/accountable.db`.
 

@@ -102,7 +102,7 @@ Each phase ends with `npm test` passing, `docs/STATUS.md` updated and a commit. 
 3. Frontend: tokens, fonts, layout and sidebar with the five routes as empty pages, the API client and QueryClient. The sidebar's foot shows the version from `/api/meta`.
 4. `scripts/gen-api.mjs`, with the types for `/api/meta` generated and used by the sidebar.
 5. `scripts/dev.mjs` and `scripts/seed.mjs` (seed is a stub until Phase 4, but the port check is real).
-6. `npm test` runs the type check and Vitest, pytest and Playwright in that order and stops at the first failure. One real test in each layer: format a dollar amount, `GET /api/meta`, the dashboard route loads with no console errors.
+6. `npm test` runs the type check and Vitest, pytest and Playwright in that order. It runs all three even when one fails, prints a summary, and exits 1 if any failed. One real test in each layer: format a dollar amount, `GET /api/meta`, the dashboard route loads with no console errors.
 
 Done when `npm run dev` on a clean checkout installs, starts both servers and opens the browser on an empty, branded shell.
 
@@ -218,6 +218,7 @@ Done when `npm run dev` on a clean checkout installs, starts both servers and op
 | `backend/tests/test_dashboard.py` | On a small fixed data set, every figure equals a hand-computed value: the four tiles, last month's won total, 12 monthly points with empty months as zero and won deals in their close date's month, pipeline by stage, late open deals, value closing this month, funnel values, counts and "% of previous" with skipped and lost histories, the 7 newest entries. Repeated with today on 1 January and on 31 March |
 | `backend/tests/test_seed.py` | Same output twice from the fixed seed; about 30 organizations in 8 industries, 120 contacts, 80 deals and 400 activities; status mix; a few contacts with no organization; every stage present; won and lost deals in each of the last 12 months; 5 late open deals; follow-ups 4 overdue, 2 due today, 6 in the next 7 days; values from $5k to $150k; every deal's history ends at its current stage; a new database is seeded on startup and an existing one is not |
 | `backend/tests/test_errors.py` | 404, 422 and unexpected 500 bodies all have the documented `{ "detail": ... }` shape, and the 500 is logged; the test reset route is absent without `ACCOUNTABLE_TEST=1` |
+| `backend/tests/test_hosts.py` | Requests addressed to `127.0.0.1`, `localhost` or `[::1]`, with or without a port, are answered; any other `Host` header, including an empty one, gets a 400 with the `{ "detail": ... }` shape and changes nothing |
 | `backend/tests/test_performance.py` | With the large data set (about 1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities): each table's list call with search and sort, the dashboard, the pipeline, and an organization timeline answer within 300 ms (R45) |
 
 ### Frontend unit tests (Vitest, `frontend/src/`)

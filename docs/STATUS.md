@@ -36,7 +36,7 @@ The first `npm test` on a new machine needs Playwright's browser: `npx playwrigh
 - **Mockup comparison:** the dashboard and pipeline, screenshotted at the mockup's width beside `docs/mockups/a-harbor.html`, then brought into line:
   - Dashboard: panels in a row share its height, soft date badges use the sans like every other badge, notes and Log activity use the file-text icon, and the revenue line sits in from the plot's edges with a dot on the labelled high point.
   - Pipeline: the mockup's column and card spacing, mono "Expected" figures, the 90-day note's link weight, the open totals' sizes, and the dragged card's tilt.
-- **Tests:** 158 pytest tests, 93 Vitest tests and 39 Playwright tests, all passing.
+- **Tests:** 173 pytest tests, 94 Vitest tests and 39 Playwright tests, all passing.
 
 ## Performance on the large data set
 
@@ -55,6 +55,19 @@ Measured on a production build in Playwright's Chromium, on a 4-core machine tha
 - Google Chrome and Microsoft Edge aren't installed on the development machine, so every browser test and check ran in Playwright's Chromium. The config adds Chrome and Edge projects automatically where they're installed.
 - The OpenAPI schema still names FastAPI's default `HTTPValidationError` for 422 responses, though the API returns its own `{ detail, errors }` shape.
 - The production build warns about a JavaScript chunk over 500 kB (1.25 MB, 371 kB gzipped). It loads from the local machine, so this has no visible effect.
+
+## Review findings
+
+From the review of the `mvp` branch against `docs/REVIEW.md`.
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| 1 | Important | The backend accepts any `Host` header, so a hostile web page could use DNS rebinding to read or change the data on port 8000 | Fixed: the backend refuses any other `Host` with a 400 (`main.py`), tested in `test_hosts.py` |
+| 2 | Nit | Editing an activity sends back its time rounded to the second, which can reorder entries logged in the same second | Fixed: an edit leaves the time out unless it was changed, so the stored time is kept exactly |
+| 3 | Nit | Two quick pipeline moves: the first one's refresh can briefly undo the second card's optimistic place | Fixed: only the last move to finish refreshes the board (`usePipelineMove.ts`), with a unit test |
+| 4 | Nit | Contact timelines leave out their deals' stage changes; the choice was only in this file, not in `spec.md` | Fixed: recorded as a decision in `spec.md` R20 |
+| 5 | Nit | `plan.md` says `npm test` stops at the first failure; it runs every suite and then fails | Fixed: `plan.md` and `spec.md` now describe what `npm test` does |
+| 6 | Nit | Search needs every word to match somewhere, which R5 doesn't describe | Fixed: recorded in `spec.md` R5 |
 
 ## Notes
 

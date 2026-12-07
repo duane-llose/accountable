@@ -97,13 +97,16 @@ describe('ActivityForm', () => {
     await userEvent.clear(screen.getByLabelText('Follow-up date'));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(api.calls.some((c) => c.method === 'PATCH')).toBe(true));
-    expect(api.calls.find((c) => c.method === 'PATCH')!.body).toMatchObject({
+    const body = api.calls.find((c) => c.method === 'PATCH')!.body as Record<string, unknown>;
+    expect(body).toMatchObject({
       type: 'email',
       contact_id: 3,
       deal_id: null,
       follow_up_date: null,
-      occurred_at: '2026-06-10T14:30:00Z',
     });
+    // The time wasn't touched, so it isn't sent and the stored time, to the
+    // microsecond, stays as it was.
+    expect(body).not.toHaveProperty('occurred_at');
   });
 
   it('sends a time picked by hand', async () => {

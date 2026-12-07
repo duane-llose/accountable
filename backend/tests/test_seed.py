@@ -112,10 +112,10 @@ def test_follow_ups(seeded):
 
 def test_new_database_is_seeded_on_startup_and_existing_one_is_not(fixed_clock, tmp_path):
     path = tmp_path / "fresh.db"
-    with TestClient(create_app(path)) as client:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(path)) as client:
         assert client.get("/api/organizations").json()["total"] == 30
         client.post("/api/organizations", json={"name": "Mine"})
-    with TestClient(create_app(path)) as client:
+    with TestClient(base_url="http://127.0.0.1", app=create_app(path)) as client:
         assert client.get("/api/organizations").json()["total"] == 31
 
 
