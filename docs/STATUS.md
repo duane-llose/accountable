@@ -1,4 +1,4 @@
-All ten phases of `docs/plan.md` are done. The app is complete against `docs/spec.md`, with the known gaps listed at the end.
+All ten phases of `docs/changes/mvp/plan.md` are done. The app is complete against `docs/spec.md`, with the known gaps listed at the end.
 
 ## How to run
 
@@ -36,6 +36,7 @@ The first `npm test` on a new machine needs Playwright's browser: `npx playwrigh
 - **Mockup comparison:** the dashboard and pipeline, screenshotted at the mockup's width beside `docs/mockups/a-harbor.html`, then brought into line:
   - Dashboard: panels in a row share its height, soft date badges use the sans like every other badge, notes and Log activity use the file-text icon, and the revenue line sits in from the plot's edges with a dot on the labelled high point.
   - Pipeline: the mockup's column and card spacing, mono "Expected" figures, the 90-day note's link weight, the open totals' sizes, and the dragged card's tilt.
+- **Docs reorganized for future changes (`harness` branch):** the MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, constraints and out-of-scope list brought in from the intent, its concerns recast as decisions, and the repository layout, commands and test setup brought up to date with the code. `AGENTS.md` says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 - **Tests:** 173 pytest tests, 94 Vitest tests and 39 Playwright tests, all passing.
 
 ## Performance on the large data set
