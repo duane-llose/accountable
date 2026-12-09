@@ -11,7 +11,9 @@ def test_at_least_one_link_required(client):
 
 def test_description_required(client, make):
     contact = make.contact()
-    response = client.post("/api/activities", json={"contact_id": contact["id"], "description": " "})
+    response = client.post(
+        "/api/activities", json={"contact_id": contact["id"], "description": " "}
+    )
     assert response.status_code == 422
     assert "description" in response.json()["errors"]
 
@@ -63,8 +65,12 @@ def test_edit(client, make):
     deal = make.deal()
     updated = client.patch(
         f"/api/activities/{activity['id']}",
-        json={"type": "call", "description": "Pricing call", "deal_id": deal["id"],
-              "follow_up_date": (TODAY + timedelta(days=2)).isoformat()},
+        json={
+            "type": "call",
+            "description": "Pricing call",
+            "deal_id": deal["id"],
+            "follow_up_date": (TODAY + timedelta(days=2)).isoformat(),
+        },
     ).json()
     assert updated["type"] == "call"
     assert updated["description"] == "Pricing call"
@@ -84,7 +90,9 @@ def test_mark_done_and_undo(client, make):
     activity = make.activity(contact_id=contact["id"], follow_up_date=TODAY.isoformat())
     done = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": True}).json()
     assert done["follow_up_done"] is True
-    undone = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": False}).json()
+    undone = client.patch(
+        f"/api/activities/{activity['id']}", json={"follow_up_done": False}
+    ).json()
     assert undone["follow_up_done"] is False
 
 
@@ -99,18 +107,21 @@ def test_delete(client, make):
 def test_edit_without_a_time_keeps_the_exact_stored_time(client, make, engine):
     # The API shows times to the second, so the form leaves the time out of an
     # edit that didn't change it, and the stored time keeps its microseconds.
-    from sqlalchemy import select
-
     from accountable.db import activities
+    from sqlalchemy import select
 
     contact = make.contact()
     activity = make.activity(contact_id=contact["id"], occurred_at="2026-06-10T14:30:05.123456Z")
     with engine.connect() as conn:
-        before = conn.execute(select(activities.c.occurred_at).where(activities.c.id == activity["id"])).scalar_one()
+        before = conn.execute(
+            select(activities.c.occurred_at).where(activities.c.id == activity["id"])
+        ).scalar_one()
     assert before.microsecond == 123456
 
     response = client.patch(f"/api/activities/{activity['id']}", json={"description": "Edited"})
     assert response.status_code == 200
     with engine.connect() as conn:
-        after = conn.execute(select(activities.c.occurred_at).where(activities.c.id == activity["id"])).scalar_one()
+        after = conn.execute(
+            select(activities.c.occurred_at).where(activities.c.id == activity["id"])
+        ).scalar_one()
     assert after == before

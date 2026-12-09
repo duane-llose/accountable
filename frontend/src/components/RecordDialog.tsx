@@ -19,13 +19,25 @@ type Props = {
 /** A centred dialog for adding and editing a record (R11). Escape, Cancel and
  * clicking outside close it without saving, and ask first if anything was
  * typed. */
-export function RecordDialog({ open, onClose, title, dirty, formId, saving, saveLabel = 'Save', children }: Props) {
+export function RecordDialog({
+  open,
+  onClose,
+  title,
+  dirty,
+  formId,
+  saving,
+  saveLabel = 'Save',
+  children,
+}: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
   const keepEditing = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  // Closing drops the question, so the dialog opens without it next time.
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (!open) setConfirming(false);
-  }, [open]);
+  }
 
   useEffect(() => {
     if (confirming) keepEditing.current?.focus();
@@ -64,7 +76,11 @@ export function RecordDialog({ open, onClose, title, dirty, formId, saving, save
           </div>
           <div className="dialog-body">{children}</div>
           {confirming ? (
-            <div className="dialog-foot dialog-confirm" role="alertdialog" aria-label="Discard changes?">
+            <div
+              className="dialog-foot dialog-confirm"
+              role="alertdialog"
+              aria-label="Discard changes?"
+            >
               <span>Discard your changes?</span>
               <div className="dialog-actions">
                 <Button ref={keepEditing} onClick={() => setConfirming(false)}>

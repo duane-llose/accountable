@@ -13,39 +13,41 @@ type Props = HTMLAttributes<HTMLDivElement> & {
  * hold thousands, and a drag mustn't redraw them all. */
 export const DealCard = memo(
   forwardRef<HTMLDivElement, Props>(function DealCard(
-  { deal, state = 'idle', className, ...rest },
-  ref,
-) {
-  return (
-    <div
-      ref={ref}
-      className={['deal-card', `is-${state}`, deal.late ? 'is-late' : '', className].filter(Boolean).join(' ')}
-      data-deal-id={deal.id}
-      {...rest}
-    >
-      <div className="deal-card-name">{deal.name}</div>
-      <div className="deal-card-org">{deal.organization.name}</div>
-      <div className="deal-card-figures">
-        <span className="mono deal-card-value">{money(deal.value_cents)}</span>
-        <span className="mono deal-card-date" title={`Closes ${formatDate(deal.close_date)}`}>
-          {formatMonthDay(deal.close_date)}
-        </span>
+    { deal, state = 'idle', className, ...rest },
+    ref,
+  ) {
+    return (
+      <div
+        ref={ref}
+        className={['deal-card', `is-${state}`, deal.late ? 'is-late' : '', className]
+          .filter(Boolean)
+          .join(' ')}
+        data-deal-id={deal.id}
+        {...rest}
+      >
+        <div className="deal-card-name">{deal.name}</div>
+        <div className="deal-card-org">{deal.organization.name}</div>
+        <div className="deal-card-figures">
+          <span className="mono deal-card-value">{money(deal.value_cents)}</span>
+          <span className="mono deal-card-date" title={`Closes ${formatDate(deal.close_date)}`}>
+            {formatMonthDay(deal.close_date)}
+          </span>
+        </div>
+        <div className="deal-card-contact">
+          {deal.contact ? (
+            <>
+              <span className="avatar" aria-hidden="true">
+                {initials(deal.contact.name)}
+              </span>
+              <span className="deal-card-contact-name">{deal.contact.name}</span>
+            </>
+          ) : (
+            <span className="muted">No main contact</span>
+          )}
+          {deal.late ? <LateBadge /> : null}
+        </div>
       </div>
-      <div className="deal-card-contact">
-        {deal.contact ? (
-          <>
-            <span className="avatar" aria-hidden="true">
-              {initials(deal.contact.name)}
-            </span>
-            <span className="deal-card-contact-name">{deal.contact.name}</span>
-          </>
-        ) : (
-          <span className="muted">No main contact</span>
-        )}
-        {deal.late ? <LateBadge /> : null}
-      </div>
-    </div>
-  );
+    );
   }),
 );
 

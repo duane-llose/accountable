@@ -1,9 +1,8 @@
 from datetime import datetime, timedelta
 
+from accountable.db import activities
 from conftest import TODAY
 from sqlalchemy import insert
-
-from accountable.db import activities
 
 
 def _descriptions(page):
@@ -94,7 +93,10 @@ def test_each_entry_names_its_linked_record(client, make):
 
 def test_bad_cursor_is_422_and_missing_record_404(client, make):
     deal = make.deal()
-    assert client.get(f"/api/deals/{deal['id']}/timeline", params={"before": "junk"}).status_code == 422
+    assert (
+        client.get(f"/api/deals/{deal['id']}/timeline", params={"before": "junk"}).status_code
+        == 422
+    )
     assert client.get("/api/deals/999/timeline").status_code == 404
     assert client.get("/api/contacts/999/timeline").status_code == 404
     assert client.get("/api/organizations/999/timeline").status_code == 404

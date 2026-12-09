@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useId } from 'react';
+import { useEffect, useEffectEvent, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useContact, useSaveContact } from '../../api/hooks';
@@ -22,7 +22,15 @@ const schema = z.object({
 });
 
 type Values = z.infer<typeof schema>;
-const FIELDS = ['first_name', 'last_name', 'email', 'phone', 'job_title', 'organization', 'status'] as const;
+const FIELDS = [
+  'first_name',
+  'last_name',
+  'email',
+  'phone',
+  'job_title',
+  'organization',
+  'status',
+] as const;
 
 function toValues(record?: Contact, organization?: Ref | null): Values {
   return {
@@ -55,13 +63,14 @@ export function ContactForm({ open, editId, organization, onClose, onSaved }: Pr
   });
   const loading = Boolean(editId) && !record.data;
 
+  // Keyed on the organization's id, so a new object for the same one
+  // doesn't wipe what's been typed.
+  const organizationId = organization?.id;
+  const resetTo = useEffectEvent((contact?: Contact) => reset(toValues(contact, organization)));
+
   useEffect(() => {
-    if (!open) return;
-    reset(toValues(editId ? record.data : undefined, organization));
-    // Keyed on the organization's id, so a new object for the same one
-    // doesn't wipe what's been typed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editId, record.data, organization?.id, reset]);
+    if (open) resetTo(editId ? record.data : undefined);
+  }, [open, editId, record.data, organizationId]);
 
   const submit = handleSubmit((values) => {
     const data = {
@@ -80,7 +89,8 @@ export function ContactForm({ open, editId, organization, onClose, onSaved }: Pr
           onSaved?.(saved);
           onClose();
         },
-        onError: (error) => applyServerErrors(error, setError, FIELDS, { organization_id: 'organization' }),
+        onError: (error) =>
+          applyServerErrors(error, setError, FIELDS, { organization_id: 'organization' }),
       },
     );
   });
@@ -108,7 +118,9 @@ export function ContactForm({ open, editId, organization, onClose, onSaved }: Pr
           </div>
           <div className="form-row">
             <Field label="Email" error={formState.errors.email}>
-              {(props) => <input {...props} {...register('email')} type="email" autoComplete="off" />}
+              {(props) => (
+                <input {...props} {...register('email')} type="email" autoComplete="off" />
+              )}
             </Field>
             <Field label="Phone" error={formState.errors.phone}>
               {(props) => <input {...props} {...register('phone')} type="tel" autoComplete="off" />}
@@ -129,7 +141,9 @@ export function ContactForm({ open, editId, organization, onClose, onSaved }: Pr
                       invalid={props['aria-invalid']}
                       describedBy={props['aria-describedby']}
                       value={field.value}
-                      onChange={(option) => field.onChange(option ? { id: option.id, name: option.name } : null)}
+                      onChange={(option) =>
+                        field.onChange(option ? { id: option.id, name: option.name } : null)
+                      }
                       useOptions={useOrganizationPicker}
                       placeholder="No organization"
                       noneLabel="No organization"

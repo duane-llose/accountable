@@ -9,6 +9,8 @@ Prerequisites: Node 24 or later, and [uv](https://docs.astral.sh/uv/) (it instal
 | `npm run dev` | Installs anything missing (`npm install`, `uv sync`), starts the API on port 8000 and the app on 5173, and opens the dashboard. The first start creates `data/accountable.db` with sample data. |
 | `npm run seed` | Resets the database to fresh sample data. Stop the app first; it refuses while port 8000 is in use. |
 | `npm run seed -- --large` | Loads the performance data set: 1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities. |
+| `npm run check` | Prettier, ESLint, tsc, ruff, ty and gitleaks, then `npm test`. Fails if any step fails. `npm run check:quick` leaves out the end-to-end tests. Needs [gitleaks](https://github.com/gitleaks/gitleaks) installed. |
+| `npm run format` | Fixes the formatting, frontend and backend. |
 | `npm test` | Every suite: typecheck and Vitest, pytest, then typecheck and Playwright. It runs all three even if one fails, prints a summary, and exits 1 if any failed (a stray `.only` counts). None of them touch `data/accountable.db`. |
 | `npm run gen:api` | Regenerates the frontend's API types from the backend's OpenAPI schema, after an API change. |
 
@@ -37,7 +39,13 @@ The first `npm test` on a new machine needs Playwright's browser: `npx playwrigh
   - Dashboard: panels in a row share its height, soft date badges use the sans like every other badge, notes and Log activity use the file-text icon, and the revenue line sits in from the plot's edges with a dot on the labelled high point.
   - Pipeline: the mockup's column and card spacing, mono "Expected" figures, the 90-day note's link weight, the open totals' sizes, and the dragged card's tilt.
 - **Docs reorganized for future changes (`harness` branch):** the MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, constraints and out-of-scope list brought in from the intent, its concerns recast as decisions, and the repository layout, commands and test setup brought up to date with the code. `AGENTS.md` says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` checks each change against it. No code changed.
-- **Tests:** 173 pytest tests, 94 Vitest tests and 39 Playwright tests, all passing.
+- **Quality checks (`harness` branch):** `npm run check`, `npm run check:quick` and `npm run format` (spec R49 and Commands). Turning them on found these problems, all fixed with no rule weakened and no suppressions:
+  - Formatting: Prettier reformatted 69 frontend files and ruff 34 backend files. Lines are up to 100 characters.
+  - ESLint: setting state in effects (`EntityPicker`, `RecordDialog`, `SearchBox`), writing refs during render (`SearchBox`, `Board`), a variable reassigned during render (`PipelineByStage`), two functions over complexity 15 (`DealForm`, `deleteWording`), and four accessibility findings. The open pipeline's segments are now real buttons in a list, so screen readers announce them as buttons. The funnel's rows are no longer Tab stops; like the other charts, its tip shows on hover and "View as table" gives the figures. TanStack Table moved to v9, whose `useTable` works with the React Compiler rules. Three old `eslint-disable` comments went too, replaced by `useEffectEvent`.
+  - ruff and ty: nested `if`s and `with`s, unused imports, `itertools.pairwise`, PEP 695 generics, new IDs read with `RETURNING` instead of a possibly empty `inserted_primary_key`, and type fixes for the sort maps, the funnel stages, the timeline entry and a test fixture.
+  - A bug: after a keyboard drop on the pipeline, screen readers heard "dropped in its place" instead of the column and place. Fixed, with a test.
+  - Frontend unit coverage went from 45% to 98% of statements (95% of branches), with tests for every page, the dashboard, the pipeline board, the app shell and the API hooks. Backend coverage is 96% of lines and branches.
+- **Tests:** 173 pytest tests, 278 Vitest tests and 39 Playwright tests, all passing.
 
 ## Performance on the large data set
 
@@ -72,6 +80,8 @@ From the review of the `mvp` branch against `docs/REVIEW.md`.
 
 ## Notes
 
+- ESLint stays on 9, the newest version `eslint-plugin-jsx-a11y` supports. typescript-eslint can't read TypeScript 7 yet, so the root `package.json` adds TypeScript 5.9 for ESLint alone; `tsc` still uses the frontend's TypeScript 7.
+- Test-only helpers live in `frontend/src/test/`, which coverage leaves out, so the 80% measures app code.
 - The end-to-end tests serve a production build (`vite build`, then `vite preview` on port 5174 with the same `/api` proxy), so they run alongside `npm run dev`. Their fixture fetches local requests through Playwright, because Chromium aborts page loads with `ERR_NETWORK_CHANGED` whenever a network interface comes or goes (Docker containers restarting, a VPN).
 - The API is in cents (`value_cents`, `expected_cents`); the UI shows whole dollars. Contacts' timelines show their activities; stage changes appear on deal and organization timelines.
 - Tests fix the date with `ACCOUNTABLE_TODAY=2026-06-15`; `npm run dev` uses the real date.

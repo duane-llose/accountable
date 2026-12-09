@@ -3,7 +3,14 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 
 from ..deps import Conn
-from ..schemas import DeleteImpact, Organization, OrganizationCreate, OrganizationRow, OrganizationUpdate, Page
+from ..schemas import (
+    DeleteImpact,
+    Organization,
+    OrganizationCreate,
+    OrganizationRow,
+    OrganizationUpdate,
+    Page,
+)
 from ..services import organizations as service
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])

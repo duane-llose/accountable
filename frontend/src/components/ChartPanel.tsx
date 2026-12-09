@@ -14,14 +14,22 @@ export function ChartPanel({ title, note, className, children, table }: Props) {
   const [asTable, setAsTable] = useState(false);
   const id = useId();
   return (
-    <section className={['panel', 'chart-panel', className].filter(Boolean).join(' ')} aria-labelledby={id}>
+    <section
+      className={['panel', 'chart-panel', className].filter(Boolean).join(' ')}
+      aria-labelledby={id}
+    >
       <div className="panel-head">
         <h2 className="panel-title" id={id}>
           {title}
         </h2>
         <div className="panel-head-side">
           {note ? <span className="panel-note">{note}</span> : null}
-          <button type="button" className="link-btn" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
+          <button
+            type="button"
+            className="link-btn"
+            aria-pressed={asTable}
+            onClick={() => setAsTable((v) => !v)}
+          >
             {asTable ? 'View as chart' : 'View as table'}
           </button>
         </div>

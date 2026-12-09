@@ -23,7 +23,10 @@ describe('api client', () => {
   it('turns a 422 into field errors', async () => {
     vi.stubGlobal(
       'fetch',
-      respond(422, { detail: 'Check the fields marked below.', errors: { name: 'This field is required.' } }),
+      respond(422, {
+        detail: 'Check the fields marked below.',
+        errors: { name: 'This field is required.' },
+      }),
     );
     const error = await api.post('/organizations', {}).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);

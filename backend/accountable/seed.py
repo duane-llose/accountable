@@ -180,7 +180,9 @@ class Generator:
                     "phone": f"(555) {rng.randint(200, 999)}-{rng.randint(1000, 9999)}"
                     if rng.random() < 0.9
                     else None,
-                    "job_title": rng.choice(names.JOB_TITLES) if org_id else rng.choice(names.JOB_TITLES[:12]),
+                    "job_title": rng.choice(names.JOB_TITLES)
+                    if org_id
+                    else rng.choice(names.JOB_TITLES[:12]),
                     "organization_id": org_id,
                     "status": statuses[i],
                     "created_at": created,
@@ -201,7 +203,9 @@ class Generator:
             path = path[:skipped] + path[skipped + 1 :]
         return path
 
-    def _history(self, path: list[str], start: datetime, end: datetime) -> list[tuple[str, datetime]]:
+    def _history(
+        self, path: list[str], start: datetime, end: datetime
+    ) -> list[tuple[str, datetime]]:
         """The stage changes along `path`, the first at `start` and the last at `end`."""
         if len(path) == 1:
             return [(path[0], start)]
@@ -293,13 +297,18 @@ class Generator:
 
         # Cards are ordered by close date within each column.
         for stage in rules.STAGE_KEYS:
-            column = sorted((d for d in deal_rows if d["stage"] == stage), key=lambda d: (d["close_date"], d["id"]))
+            column = sorted(
+                (d for d in deal_rows if d["stage"] == stage),
+                key=lambda d: (d["close_date"], d["id"]),
+            )
             for index, deal in enumerate(column, start=1):
                 deal["position"] = index * rules.POSITION_STEP
         return deal_rows, change_rows
 
     def _description(self, kind: str) -> str:
-        pool = {"call": names.CALL_NOTES, "email": names.EMAIL_NOTES, "note": names.NOTE_NOTES}[kind]
+        pool = {"call": names.CALL_NOTES, "email": names.EMAIL_NOTES, "note": names.NOTE_NOTES}[
+            kind
+        ]
         return self.rng.choice(pool)
 
     def _kind(self) -> str:
@@ -364,7 +373,15 @@ class Generator:
             if moment < self.latest - timedelta(days=14) and rng.random() < 0.12:
                 follow_up = moment.date() + timedelta(days=rng.randint(2, 10))
                 done = True
-            add(kind, deal["contact_id"], deal["id"], self._description(kind), moment, follow_up, done)
+            add(
+                kind,
+                deal["contact_id"],
+                deal["id"],
+                self._description(kind),
+                moment,
+                follow_up,
+                done,
+            )
 
         # Activities on contacts alone, mostly leads and qualified contacts.
         prospects = [p for p in people if p["status"] != "customer"] or people
@@ -419,7 +436,9 @@ def seed(engine: Engine, *, large: bool = False) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Reset the database to the sample data.")
-    parser.add_argument("--large", action="store_true", help="load the large data set for performance checks")
+    parser.add_argument(
+        "--large", action="store_true", help="load the large data set for performance checks"
+    )
     args = parser.parse_args()
     from . import db
 

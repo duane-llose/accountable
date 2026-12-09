@@ -37,12 +37,16 @@ export function mockApi(routes: Record<string, unknown | Handler>) {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ method, url, body });
     const key = `${method} ${url.pathname.replace(/^\/api/, '')}`;
-    if (!(key in routes)) return new Response(JSON.stringify({ detail: 'Not found.' }), { status: 404 });
+    if (!(key in routes))
+      return new Response(JSON.stringify({ detail: 'Not found.' }), { status: 404 });
     const route = routes[key];
     try {
       const result = typeof route === 'function' ? (route as Handler)(url, init) : route;
       if (result === undefined) return new Response(null, { status: 204 });
-      return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify(result), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     } catch (error) {
       if (Array.isArray(error)) {
         return new Response(JSON.stringify(error[1]), { status: error[0] });

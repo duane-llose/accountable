@@ -131,9 +131,7 @@ activities = Table(
     Column("follow_up_done", Boolean, nullable=False, default=False),
     *_timestamps(),
     CheckConstraint(_in_list("type", rules.ACTIVITY_TYPE_KEYS), name="activities_type_valid"),
-    CheckConstraint(
-        "contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activities_linked"
-    ),
+    CheckConstraint("contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activities_linked"),
     Index("ix_activities_contact_occurred", "contact_id", "occurred_at"),
     Index("ix_activities_deal_occurred", "deal_id", "occurred_at"),
     Index("ix_activities_occurred", "occurred_at"),

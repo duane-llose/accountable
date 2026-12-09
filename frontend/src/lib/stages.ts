@@ -11,10 +11,9 @@ export const STAGES: { key: StageKey; label: string; open: boolean }[] = [
   { key: 'lost', label: 'Lost', open: false },
 ];
 
-export const STAGE_LABEL: Record<StageKey, string> = Object.fromEntries(STAGES.map((s) => [s.key, s.label])) as Record<
-  StageKey,
-  string
->;
+export const STAGE_LABEL: Record<StageKey, string> = Object.fromEntries(
+  STAGES.map((s) => [s.key, s.label]),
+) as Record<StageKey, string>;
 
 export const OPEN_STAGES = STAGES.filter((s) => s.open).map((s) => s.key);
 
@@ -28,7 +27,11 @@ export const STATUSES: { key: StatusKey; label: string }[] = [
   { key: 'customer', label: 'Customer' },
 ];
 
-export const STATUS_LABEL: Record<StatusKey, string> = { lead: 'Lead', qualified: 'Qualified', customer: 'Customer' };
+export const STATUS_LABEL: Record<StatusKey, string> = {
+  lead: 'Lead',
+  qualified: 'Qualified',
+  customer: 'Customer',
+};
 
 export const ACTIVITY_TYPES: { key: ActivityType; label: string }[] = [
   { key: 'note', label: 'Note' },
@@ -36,7 +39,11 @@ export const ACTIVITY_TYPES: { key: ActivityType; label: string }[] = [
   { key: 'email', label: 'Email' },
 ];
 
-export const ACTIVITY_LABEL: Record<ActivityType, string> = { note: 'Note', call: 'Call', email: 'Email' };
+export const ACTIVITY_LABEL: Record<ActivityType, string> = {
+  note: 'Note',
+  call: 'Call',
+  email: 'Email',
+};
 
 /** Chart colors for the stages, as CSS custom properties. */
 export const STAGE_CHART_COLOR: Record<StageKey, string> = {

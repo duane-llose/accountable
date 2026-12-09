@@ -28,7 +28,11 @@ export function FollowUps() {
           ))}
         </div>
       ) : followUps.isError ? (
-        <ErrorState error={followUps.error} what="the follow-ups" onRetry={() => followUps.refetch()} />
+        <ErrorState
+          error={followUps.error}
+          what="the follow-ups"
+          onRetry={() => followUps.refetch()}
+        />
       ) : GROUPS.every((g) => followUps.data[g.key].count === 0) ? (
         <p className="muted">No follow-ups due.</p>
       ) : (
@@ -59,10 +63,18 @@ export function FollowUps() {
 function FollowUpRow({ item, tone }: { item: TimelineEntry; tone: 'overdue' | 'soon' | 'later' }) {
   const Icon = ACTIVITY_ICON[item.type!];
   const date = formatShortDate(item.follow_up_date!);
-  const target = item.deal ? { to: `/deals/${item.deal.id}`, name: item.deal.name } : item.contact ? { to: `/contacts/${item.contact.id}`, name: item.contact.name } : null;
+  const target = item.deal
+    ? { to: `/deals/${item.deal.id}`, name: item.deal.name }
+    : item.contact
+      ? { to: `/contacts/${item.contact.id}`, name: item.contact.name }
+      : null;
   return (
     <li className="fu-row">
-      <FollowUpCheckbox activityId={item.id} done={item.follow_up_done} label={`Mark "${item.description}" done`} />
+      <FollowUpCheckbox
+        activityId={item.id}
+        done={item.follow_up_done}
+        label={`Mark "${item.description}" done`}
+      />
       <div className="fu-main">
         <div className="fu-text">{item.description}</div>
         {target ? (

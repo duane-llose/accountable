@@ -57,7 +57,9 @@
 
 .sidebar-link:focus-visible {
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--sea-green);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 4px var(--sea-green);
 }
 
 .sidebar-foot {

@@ -49,7 +49,9 @@ def to_model(row) -> Deal:
         id=row["id"],
         name=row["name"],
         organization={"id": row["organization_id"], "name": row["organization_name"]},
-        contact={"id": row["contact_id"], "name": row["contact_name"]} if row["contact_id"] else None,
+        contact={"id": row["contact_id"], "name": row["contact_name"]}
+        if row["contact_id"]
+        else None,
         stage=row["stage"],
         value_cents=row["value_cents"],
         probability=row["probability"],
@@ -87,7 +89,9 @@ def list_deals(
     count_query = count_of(query)
     query = query.order_by(*order_by(sort, order, SORTS, deals.c.id))
     rows, total = paged(conn, query, count_query, page, page_size)
-    return Page[Deal](items=[to_model(r) for r in rows], total=total, page=page, page_size=page_size)
+    return Page[Deal](
+        items=[to_model(r) for r in rows], total=total, page=page, page_size=page_size
+    )
 
 
 def _row(conn: Connection, deal_id: int):
@@ -102,12 +106,18 @@ def get(conn: Connection, deal_id: int) -> Deal:
 
 
 def deals_where(conn: Connection, condition) -> list[Deal]:
-    rows = conn.execute(base_select().where(condition).order_by(stage_rank, deals.c.close_date, deals.c.id))
+    rows = conn.execute(
+        base_select().where(condition).order_by(stage_rank, deals.c.close_date, deals.c.id)
+    )
     return [to_model(r) for r in rows.mappings()]
 
 
-def _check_organization(conn: Connection, organization_id: int, field: str = "organization_id") -> None:
-    found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
+def _check_organization(
+    conn: Connection, organization_id: int, field: str = "organization_id"
+) -> None:
+    found = conn.execute(
+        select(organizations.c.id).where(organizations.c.id == organization_id)
+    ).first()
     if not found:
         raise FieldError({field: "Choose an organization that exists."})
 
@@ -128,7 +138,9 @@ def bottom_position(conn: Connection, stage: str, exclude_id: int | None = None)
     return rules.POSITION_STEP if current is None else current + rules.POSITION_STEP
 
 
-def record_stage_change(conn: Connection, deal_id: int, from_stage: str | None, to_stage: str) -> None:
+def record_stage_change(
+    conn: Connection, deal_id: int, from_stage: str | None, to_stage: str
+) -> None:
     conn.execute(
         insert(stage_changes).values(
             deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.now()
@@ -172,9 +184,12 @@ def change_stage(
 def create(conn: Connection, data: DealCreate) -> Deal:
     _check_organization(conn, data.organization_id)
     _check_contact(conn, data.contact_id)
-    probability = rules.STAGE_PROBABILITY[data.stage] if data.probability is None else data.probability
+    probability = (
+        rules.STAGE_PROBABILITY[data.stage] if data.probability is None else data.probability
+    )
     deal_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data.name,
             organization_id=data.organization_id,
             contact_id=data.contact_id,
@@ -184,7 +199,8 @@ def create(conn: Connection, data: DealCreate) -> Deal:
             close_date=data.close_date,
             position=bottom_position(conn, data.stage),
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     record_stage_change(conn, deal_id, None, data.stage)
     return get(conn, deal_id)
 
@@ -256,9 +272,13 @@ def _position_between(
 
 def renumber(conn: Connection, stage: str) -> None:
     """Spreads a column's cards out again, in steps of 1024, keeping their order."""
-    ids = conn.execute(
-        select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
-    ).scalars().all()
+    ids = (
+        conn.execute(
+            select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
+        )
+        .scalars()
+        .all()
+    )
     for index, deal_id in enumerate(ids, start=1):
         conn.execute(
             update(deals).where(deals.c.id == deal_id).values(position=index * rules.POSITION_STEP)

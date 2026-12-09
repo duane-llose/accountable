@@ -9,7 +9,10 @@ import { PageErrorBoundary } from './PageErrorBoundary';
 describe('ErrorState', () => {
   it('shows "not found" with a link back for a 404', () => {
     renderWithProviders(
-      <ErrorState error={new ApiError(404, 'Deal not found.')} back={{ to: '/deals', label: 'Back to Deals' }} />,
+      <ErrorState
+        error={new ApiError(404, 'Deal not found.')}
+        back={{ to: '/deals', label: 'Back to Deals' }}
+      />,
     );
     expect(screen.getByRole('heading', { name: 'Deal not found.' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Back to Deals' })).toHaveAttribute('href', '/deals');
@@ -17,7 +20,9 @@ describe('ErrorState', () => {
 
   it('shows "couldn\'t load" with Retry for other failures', async () => {
     const retry = vi.fn();
-    renderWithProviders(<ErrorState error={new ApiError(0, NETWORK_MESSAGE)} what="the deal" onRetry={retry} />);
+    renderWithProviders(
+      <ErrorState error={new ApiError(0, NETWORK_MESSAGE)} what="the deal" onRetry={retry} />,
+    );
     expect(screen.getByRole('heading', { name: "Couldn't load the deal." })).toBeVisible();
     expect(screen.getByText(NETWORK_MESSAGE)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

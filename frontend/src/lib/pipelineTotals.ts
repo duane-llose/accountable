@@ -20,6 +20,8 @@ export function columnTotals(cards: readonly TotalsCard[]): Totals {
   return { count: cards.length, value_cents: value, expected_cents: expected };
 }
 
-export function openTotals(columns: readonly { open: boolean; cards: readonly TotalsCard[] }[]): Totals {
+export function openTotals(
+  columns: readonly { open: boolean; cards: readonly TotalsCard[] }[],
+): Totals {
   return columnTotals(columns.filter((c) => c.open).flatMap((c) => c.cards));
 }

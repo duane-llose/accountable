@@ -16,7 +16,10 @@ beforeEach(() => {
     'GET /meta': META,
     'GET /search-options/organizations': [acme],
     'GET /search-options/contacts': [],
-    'POST /deals': (_url: URL, init?: RequestInit) => ({ id: 9, ...JSON.parse(String(init?.body)) }),
+    'POST /deals': (_url: URL, init?: RequestInit) => ({
+      id: 9,
+      ...JSON.parse(String(init?.body)),
+    }),
   });
 });
 
@@ -99,7 +102,13 @@ describe('DealForm', () => {
     api = mockApi({
       'GET /meta': META,
       'POST /deals': () => {
-        throw [422, { detail: 'Check the fields marked below.', errors: { organization_id: 'Choose an organization that exists.' } }];
+        throw [
+          422,
+          {
+            detail: 'Check the fields marked below.',
+            errors: { organization_id: 'Choose an organization that exists.' },
+          },
+        ];
       },
     });
     open({ organization: acme });

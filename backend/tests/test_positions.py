@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import pytest
 from conftest import TODAY
 
@@ -79,9 +81,11 @@ def test_sixty_drops_into_one_gap_renumber_and_keep_order(client, make):
     assert _order(client, "qualified") == expected
     positions = [
         c["position"]
-        for c in next(c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "qualified")["cards"]
+        for c in next(
+            c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "qualified"
+        )["cards"]
     ]
-    gaps = [b - a for a, b in zip(positions, positions[1:])]
+    gaps = [b - a for a, b in pairwise(positions)]
     assert min(gaps) >= 1e-6
     assert right["id"]
 
@@ -100,7 +104,9 @@ def test_move_to_new_column_applies_stage_rules(client, make):
 def test_neighbours_from_another_column_are_refused(client, make, column):
     org, (p0, _, _) = column
     card = make.deal(org["id"], stage="new")
-    response = client.post(f"/api/deals/{card['id']}/move", json={"stage": "negotiation", "after_id": p0["id"]})
+    response = client.post(
+        f"/api/deals/{card['id']}/move", json={"stage": "negotiation", "after_id": p0["id"]}
+    )
     assert response.status_code == 422
     assert "after_id" in response.json()["errors"]
     unchanged = client.get(f"/api/deals/{card['id']}").json()
@@ -111,12 +117,17 @@ def test_neighbours_out_of_order_or_missing_are_refused(client, make, column):
     org, (p0, p1, _) = column
     card = make.deal(org["id"], stage="new")
     out_of_order = client.post(
-        f"/api/deals/{card['id']}/move", json={"stage": "proposal", "after_id": p1["id"], "before_id": p0["id"]}
+        f"/api/deals/{card['id']}/move",
+        json={"stage": "proposal", "after_id": p1["id"], "before_id": p0["id"]},
     )
     assert out_of_order.status_code == 422
-    missing = client.post(f"/api/deals/{card['id']}/move", json={"stage": "proposal", "after_id": 999})
+    missing = client.post(
+        f"/api/deals/{card['id']}/move", json={"stage": "proposal", "after_id": 999}
+    )
     assert missing.status_code == 422
-    itself = client.post(f"/api/deals/{card['id']}/move", json={"stage": "new", "after_id": card["id"]})
+    itself = client.post(
+        f"/api/deals/{card['id']}/move", json={"stage": "new", "after_id": card["id"]}
+    )
     assert itself.status_code == 422
 
 

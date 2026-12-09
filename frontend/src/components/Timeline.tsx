@@ -39,7 +39,9 @@ export function Timeline({ kind, id, onEdit, emptyMessage = 'Nothing logged yet.
     );
   }
   if (timeline.isError) {
-    return <ErrorState error={timeline.error} what="the timeline" onRetry={() => timeline.refetch()} />;
+    return (
+      <ErrorState error={timeline.error} what="the timeline" onRetry={() => timeline.refetch()} />
+    );
   }
 
   const entries = timeline.data.pages.flatMap((page) => page.items);
@@ -64,7 +66,11 @@ export function Timeline({ kind, id, onEdit, emptyMessage = 'Nothing logged yet.
       )}
       {timeline.hasNextPage ? (
         <div className="tl-more">
-          <Button size="sm" onClick={() => timeline.fetchNextPage()} disabled={timeline.isFetchingNextPage}>
+          <Button
+            size="sm"
+            onClick={() => timeline.fetchNextPage()}
+            disabled={timeline.isFetchingNextPage}
+          >
             {timeline.isFetchingNextPage ? 'Loading...' : 'Show more'}
           </Button>
         </div>
@@ -74,7 +80,9 @@ export function Timeline({ kind, id, onEdit, emptyMessage = 'Nothing logged yet.
         target={deleting ? { id: deleting.id, name: 'this activity' } : null}
         deleting={remove.isPending}
         onCancel={() => setDeleting(null)}
-        onConfirm={(activityId) => remove.mutate(activityId, { onSettled: () => setDeleting(null) })}
+        onConfirm={(activityId) =>
+          remove.mutate(activityId, { onSettled: () => setDeleting(null) })
+        }
       />
     </>
   );

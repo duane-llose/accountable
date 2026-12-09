@@ -4,10 +4,9 @@ small fixed data set."""
 from datetime import date, datetime, time, timedelta
 
 import pytest
-from sqlalchemy import insert
-
 from accountable.db import activities, deals, organizations, stage_changes
 from accountable.rules import STAGE_PROBABILITY
+from sqlalchemy import insert
 
 
 def add_deal(conn, org_id, name, stage, value_cents, close, created, history, probability=None):
@@ -46,22 +45,88 @@ def data(engine):
     with engine.begin() as conn:
         org = conn.execute(insert(organizations).values(name="Acme")).inserted_primary_key[0]
         ids = {}
-        ids["D1"] = add_deal(conn, org, "D1", "new", 1_000_000, D(2026, 7, 10), D(2026, 5, 1), ["new"])
-        ids["D2"] = add_deal(conn, org, "D2", "qualified", 2_000_000, D(2026, 6, 5), D(2026, 4, 1), ["new", "qualified"])
-        ids["D3"] = add_deal(conn, org, "D3", "proposal", 3_000_000, D(2026, 6, 30), D(2026, 3, 1), ["new", "proposal"])
-        ids["D4"] = add_deal(conn, org, "D4", "negotiation", 4_000_000, D(2026, 5, 20), D(2026, 1, 10),
-                             ["new", "qualified", "proposal", "negotiation"])
-        ids["D5"] = add_deal(conn, org, "D5", "won", 5_000_000, D(2026, 6, 2), D(2026, 2, 1),
-                             ["new", "qualified", "proposal", "negotiation", "won"])
-        ids["D6"] = add_deal(conn, org, "D6", "won", 6_000_000, D(2026, 5, 10), D(2026, 1, 5), ["new", "won"])
-        ids["D7"] = add_deal(conn, org, "D7", "won", 7_000_000, D(2025, 7, 15), D(2025, 6, 1), ["new", "won"])
-        ids["D8"] = add_deal(conn, org, "D8", "won", 1_500_000, D(2025, 6, 30), D(2025, 5, 1), ["new", "won"])
-        ids["D9"] = add_deal(conn, org, "D9", "lost", 8_000_000, D(2026, 4, 10), D(2026, 2, 15),
-                             ["new", "qualified", "proposal", "lost"])
-        ids["D10"] = add_deal(conn, org, "D10", "proposal", 2_500_000, D(2026, 8, 1), D(2026, 3, 15),
-                              ["new", "qualified", "proposal", "negotiation", "proposal"])
-        ids["D11"] = add_deal(conn, org, "D11", "negotiation", 1_000_000, D(2026, 9, 1), D(2026, 4, 20),
-                              ["new", "won", "negotiation"])
+        ids["D1"] = add_deal(
+            conn, org, "D1", "new", 1_000_000, D(2026, 7, 10), D(2026, 5, 1), ["new"]
+        )
+        ids["D2"] = add_deal(
+            conn,
+            org,
+            "D2",
+            "qualified",
+            2_000_000,
+            D(2026, 6, 5),
+            D(2026, 4, 1),
+            ["new", "qualified"],
+        )
+        ids["D3"] = add_deal(
+            conn,
+            org,
+            "D3",
+            "proposal",
+            3_000_000,
+            D(2026, 6, 30),
+            D(2026, 3, 1),
+            ["new", "proposal"],
+        )
+        ids["D4"] = add_deal(
+            conn,
+            org,
+            "D4",
+            "negotiation",
+            4_000_000,
+            D(2026, 5, 20),
+            D(2026, 1, 10),
+            ["new", "qualified", "proposal", "negotiation"],
+        )
+        ids["D5"] = add_deal(
+            conn,
+            org,
+            "D5",
+            "won",
+            5_000_000,
+            D(2026, 6, 2),
+            D(2026, 2, 1),
+            ["new", "qualified", "proposal", "negotiation", "won"],
+        )
+        ids["D6"] = add_deal(
+            conn, org, "D6", "won", 6_000_000, D(2026, 5, 10), D(2026, 1, 5), ["new", "won"]
+        )
+        ids["D7"] = add_deal(
+            conn, org, "D7", "won", 7_000_000, D(2025, 7, 15), D(2025, 6, 1), ["new", "won"]
+        )
+        ids["D8"] = add_deal(
+            conn, org, "D8", "won", 1_500_000, D(2025, 6, 30), D(2025, 5, 1), ["new", "won"]
+        )
+        ids["D9"] = add_deal(
+            conn,
+            org,
+            "D9",
+            "lost",
+            8_000_000,
+            D(2026, 4, 10),
+            D(2026, 2, 15),
+            ["new", "qualified", "proposal", "lost"],
+        )
+        ids["D10"] = add_deal(
+            conn,
+            org,
+            "D10",
+            "proposal",
+            2_500_000,
+            D(2026, 8, 1),
+            D(2026, 3, 15),
+            ["new", "qualified", "proposal", "negotiation", "proposal"],
+        )
+        ids["D11"] = add_deal(
+            conn,
+            org,
+            "D11",
+            "negotiation",
+            1_000_000,
+            D(2026, 9, 1),
+            D(2026, 4, 20),
+            ["new", "won", "negotiation"],
+        )
         follow_ups = [
             ("Overdue", D(2026, 6, 10), False, datetime(2026, 6, 15, 9)),
             ("Due today", D(2026, 6, 15), False, datetime(2026, 6, 14, 9)),
@@ -73,8 +138,12 @@ def data(engine):
         for text, due, done, when in follow_ups:
             conn.execute(
                 insert(activities).values(
-                    type="call", deal_id=ids["D1"], description=text, occurred_at=when,
-                    follow_up_date=due, follow_up_done=done,
+                    type="call",
+                    deal_id=ids["D1"],
+                    description=text,
+                    occurred_at=when,
+                    follow_up_date=due,
+                    follow_up_done=done,
                 )
             )
     return ids
@@ -96,8 +165,18 @@ def test_tiles(client, data):
 def test_twelve_months_with_empty_months_as_zero(client, data):
     months = client.get("/api/dashboard").json()["months"]
     assert [m["month"] for m in months] == [
-        "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12",
-        "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
     ]
     values = {m["month"]: (m["won_count"], m["won_value_cents"]) for m in months}
     assert values["2025-07"] == (1, 7_000_000)
@@ -109,7 +188,10 @@ def test_twelve_months_with_empty_months_as_zero(client, data):
 
 def test_pipeline_by_stage_late_and_closing_this_month(client, data):
     body = client.get("/api/dashboard").json()
-    assert [(s["stage"], s["count"], s["value_cents"], s["expected_cents"]) for s in body["pipeline_by_stage"]] == [
+    assert [
+        (s["stage"], s["count"], s["value_cents"], s["expected_cents"])
+        for s in body["pipeline_by_stage"]
+    ] == [
         ("new", 1, 1_000_000, 100_000),
         ("qualified", 1, 2_000_000, 500_000),
         ("proposal", 2, 5_500_000, 2_750_000),
@@ -122,7 +204,9 @@ def test_pipeline_by_stage_late_and_closing_this_month(client, data):
 def test_funnel_with_skipped_reversed_and_lost_histories(client, data):
     body = client.get("/api/dashboard").json()
     assert body["funnel_since"] == "2025-07-01"
-    steps = [(s["stage"], s["count"], s["value_cents"], s["pct_of_previous"]) for s in body["funnel"]]
+    steps = [
+        (s["stage"], s["count"], s["value_cents"], s["pct_of_previous"]) for s in body["funnel"]
+    ]
     assert steps == [
         ("new", 9, 32_500_000, None),
         ("qualified", 8, 31_500_000, 96.9),
@@ -135,7 +219,9 @@ def test_funnel_with_skipped_reversed_and_lost_histories(client, data):
 def test_seven_newest_entries(client, data):
     recent = client.get("/api/dashboard").json()["recent"]
     assert len(recent) == 7
-    summary = [(e["kind"], e["description"] or f"{e['deal']['name']}:{e['to_stage']}") for e in recent]
+    summary = [
+        (e["kind"], e["description"] or f"{e['deal']['name']}:{e['to_stage']}") for e in recent
+    ]
     assert summary == [
         ("activity", "Overdue"),
         ("activity", "Due today"),
@@ -157,7 +243,9 @@ def test_empty_database(client):
 
 
 def _won(conn, org, name, close, value=1_000_000):
-    return add_deal(conn, org, name, "won", value, close, close - timedelta(days=10), ["new", "won"])
+    return add_deal(
+        conn, org, name, "won", value, close, close - timedelta(days=10), ["new", "won"]
+    )
 
 
 def test_on_first_of_january(client, engine, fixed_clock):
@@ -168,8 +256,19 @@ def test_on_first_of_january(client, engine, fixed_clock):
         _won(conn, org, "Jan 1", date(2027, 1, 1), 3_000_000)
         _won(conn, org, "Feb 1 last year", date(2026, 2, 1), 4_000_000)
         _won(conn, org, "Jan 31 last year", date(2026, 1, 31), 5_000_000)
-        add_deal(conn, org, "Late", "proposal", 6_000_000, date(2026, 12, 31), date(2026, 11, 1), ["new", "proposal"])
-        add_deal(conn, org, "Closing", "new", 7_000_000, date(2027, 1, 31), date(2026, 12, 1), ["new"])
+        add_deal(
+            conn,
+            org,
+            "Late",
+            "proposal",
+            6_000_000,
+            date(2026, 12, 31),
+            date(2026, 11, 1),
+            ["new", "proposal"],
+        )
+        add_deal(
+            conn, org, "Closing", "new", 7_000_000, date(2027, 1, 31), date(2026, 12, 1), ["new"]
+        )
     body = client.get("/api/dashboard").json()
     won = body["tiles"]["won_this_month"]
     assert (won["count"], won["value_cents"]) == (1, 3_000_000)

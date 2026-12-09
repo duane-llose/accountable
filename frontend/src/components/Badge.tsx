@@ -15,6 +15,12 @@ export function LateBadge() {
 
 /** A soft date badge: Raspberry tint for overdue, Marigold tint for today
  * or soon, neutral otherwise. */
-export function DateBadge({ tone, children }: { tone: 'overdue' | 'soon' | 'later' | 'done'; children: string }) {
+export function DateBadge({
+  tone,
+  children,
+}: {
+  tone: 'overdue' | 'soon' | 'later' | 'done';
+  children: string;
+}) {
   return <span className={`badge badge-soft badge-soft-${tone}`}>{children}</span>;
 }

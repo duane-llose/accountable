@@ -1,4 +1,10 @@
-import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
+import {
+  flexRender,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+  type RowData,
+} from '@tanstack/react-table';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 
@@ -27,40 +33,56 @@ type Props<T> = {
   stale?: boolean;
 };
 
+// No client features: sorting, searching and paging are the API's.
+const features = tableFeatures({});
+
+type Def<T extends RowData> = ColumnDef<typeof features, T>;
+
 /** A table in TanStack Table's server mode: sorting, searching and paging are
  * done by the API, and this draws the rows and the sortable headings. */
-export function DataTable<T>({ label, rows, columns, rowKey, sort, order, onSort, actions, stale }: Props<T>) {
-  const columnDefs = useMemo<ColumnDef<T>[]>(
+export function DataTable<T extends RowData>({
+  label,
+  rows,
+  columns,
+  rowKey,
+  sort,
+  order,
+  onSort,
+  actions,
+  stale,
+}: Props<T>) {
+  const columnDefs = useMemo<Def<T>[]>(
     () => [
-      ...columns.map(
-        (column): ColumnDef<T> => ({
-          id: column.id,
-          header: column.header,
-          cell: ({ row }) => column.cell(row.original),
-          meta: column,
-        }),
-      ),
+      ...columns.map((column): Def<T> => ({
+        id: column.id,
+        header: column.header,
+        cell: ({ row }) => column.cell(row.original),
+        meta: column,
+      })),
       ...(actions
         ? [
             {
               id: 'actions',
               header: 'Actions',
               cell: ({ row }) => <div className="row-actions">{actions(row.original)}</div>,
-              meta: { id: 'actions', header: 'Actions', align: 'right', width: '96px' } as Column<T>,
-            } satisfies ColumnDef<T>,
+              meta: {
+                id: 'actions',
+                header: 'Actions',
+                align: 'right',
+                width: '96px',
+              } as Column<T>,
+            } satisfies Def<T>,
           ]
         : []),
     ],
     [columns, actions],
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: rows,
     columns: columnDefs,
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => String(rowKey(row)),
-    manualSorting: true,
-    manualPagination: true,
   });
 
   return (
@@ -81,14 +103,25 @@ export function DataTable<T>({ label, rows, columns, rowKey, sort, order, onSort
                   scope="col"
                   style={meta.width ? { width: meta.width } : undefined}
                   className={meta.align === 'right' ? 'align-right' : undefined}
-                  aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
+                  aria-sort={
+                    sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
+                  }
                 >
                   {meta.id === 'actions' ? (
                     <span className="sr-only">Actions</span>
                   ) : meta.sortKey ? (
-                    <button type="button" className="sort-btn" onClick={() => onSort(meta.sortKey!)}>
-                      <span className="sort-label">{flexRender(header.column.columnDef.header, header.getContext())}</span>
-                      <span className={['sort-arrow', sorted ? 'is-on' : ''].join(' ')} aria-hidden="true">
+                    <button
+                      type="button"
+                      className="sort-btn"
+                      onClick={() => onSort(meta.sortKey!)}
+                    >
+                      <span className="sort-label">
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      </span>
+                      <span
+                        className={['sort-arrow', sorted ? 'is-on' : ''].join(' ')}
+                        aria-hidden="true"
+                      >
                         {sorted === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
                       </span>
                     </button>
@@ -104,7 +137,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, sort, order, onSort
       <tbody>
         {table.getRowModel().rows.map((row) => (
           <tr key={row.id}>
-            {row.getVisibleCells().map((cell) => {
+            {row.getAllCells().map((cell) => {
               const meta = cell.column.columnDef.meta as Column<T>;
               return (
                 <td

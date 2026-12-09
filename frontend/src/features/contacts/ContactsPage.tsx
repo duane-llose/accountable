@@ -47,9 +47,24 @@ const columns: Column<ContactRow>[] = [
       ),
   },
   { id: 'job_title', header: 'Job title', sortKey: 'job_title', cell: (c) => c.job_title },
-  { id: 'status', header: 'Status', sortKey: 'status', cell: (c) => <StatusBadge status={c.status} /> },
-  { id: 'email', header: 'Email', sortKey: 'email', cell: (c) => (c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : null) },
-  { id: 'phone', header: 'Phone', sortKey: 'phone', cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : null) },
+  {
+    id: 'status',
+    header: 'Status',
+    sortKey: 'status',
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
+  {
+    id: 'email',
+    header: 'Email',
+    sortKey: 'email',
+    cell: (c) => (c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : null),
+  },
+  {
+    id: 'phone',
+    header: 'Phone',
+    sortKey: 'phone',
+    cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : null),
+  },
 ];
 
 export function ContactsPage() {
@@ -92,7 +107,10 @@ export function ContactsPage() {
           <Segmented
             label="Status"
             value={state.filter || 'all'}
-            options={[{ value: 'all', label: 'All' }, ...STATUSES.map((s) => ({ value: s.key, label: s.label }))]}
+            options={[
+              { value: 'all', label: 'All' },
+              ...STATUSES.map((s) => ({ value: s.key, label: s.label })),
+            ]}
             onChange={(value) => update({ filter: value === 'all' ? '' : (value as StatusKey) })}
           />
         </div>
@@ -128,12 +146,26 @@ export function ContactsPage() {
               stale={list.isPlaceholderData}
               actions={(c) => (
                 <>
-                  <IconButton label={`Edit ${c.name}`} icon={Pencil} onClick={() => setForm({ editId: c.id })} />
-                  <IconButton label={`Delete ${c.name}`} icon={Trash2} tone="danger" onClick={() => setDeleting(c)} />
+                  <IconButton
+                    label={`Edit ${c.name}`}
+                    icon={Pencil}
+                    onClick={() => setForm({ editId: c.id })}
+                  />
+                  <IconButton
+                    label={`Delete ${c.name}`}
+                    icon={Trash2}
+                    tone="danger"
+                    onClick={() => setDeleting(c)}
+                  />
                 </>
               )}
             />
-            <Pagination page={state.page} pageSize={PAGE_SIZE} total={list.data.total} onPage={(page) => update({ page })} />
+            <Pagination
+              page={state.page}
+              pageSize={PAGE_SIZE}
+              total={list.data.total}
+              onPage={(page) => update({ page })}
+            />
           </>
         )}
       </section>

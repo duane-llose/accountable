@@ -69,7 +69,9 @@ def merged(activity_where, stage_change_where, before: str | None, limit: int):
         parts.append(entry_select().where(activity_where))
     if stage_change_where is not None:
         parts.append(stage_change_select().where(stage_change_where))
-    union = union_all(*parts).subquery("entries") if len(parts) > 1 else parts[0].subquery("entries")
+    union = (
+        union_all(*parts).subquery("entries") if len(parts) > 1 else parts[0].subquery("entries")
+    )
     query = select(union)
     if before:
         moment, kind, entry_id = decode_cursor(before)
@@ -81,7 +83,9 @@ def merged(activity_where, stage_change_where, before: str | None, limit: int):
                 and_(c.occurred_at == moment, c.kind == kind, c.id < entry_id),
             )
         )
-    return query.order_by(union.c.occurred_at.desc(), union.c.kind.desc(), union.c.id.desc()).limit(limit)
+    return query.order_by(union.c.occurred_at.desc(), union.c.kind.desc(), union.c.id.desc()).limit(
+        limit
+    )
 
 
 def _page(conn: Connection, query, limit: int) -> TimelinePage:
@@ -96,9 +100,13 @@ def _exists(conn: Connection, table, record_id: int, what: str) -> None:
         raise NotFound(what)
 
 
-def for_deal(conn: Connection, deal_id: int, before: str | None = None, limit: int = PAGE_SIZE) -> TimelinePage:
+def for_deal(
+    conn: Connection, deal_id: int, before: str | None = None, limit: int = PAGE_SIZE
+) -> TimelinePage:
     _exists(conn, deals, deal_id, "Deal")
-    query = merged(activities.c.deal_id == deal_id, stage_changes.c.deal_id == deal_id, before, limit + 1)
+    query = merged(
+        activities.c.deal_id == deal_id, stage_changes.c.deal_id == deal_id, before, limit + 1
+    )
     return _page(conn, query, limit)
 
 
@@ -134,7 +142,10 @@ def recent(conn: Connection, limit: int = 7) -> list[TimelineEntry]:
     newest few come from its time index first, so this doesn't sort every
     entry there is."""
     newest_activities = (
-        entry_select().order_by(activities.c.occurred_at.desc(), activities.c.id.desc()).limit(limit).subquery()
+        entry_select()
+        .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+        .limit(limit)
+        .subquery()
     )
     newest_changes = (
         stage_change_select()
@@ -143,5 +154,9 @@ def recent(conn: Connection, limit: int = 7) -> list[TimelineEntry]:
         .subquery()
     )
     union = union_all(select(newest_activities), select(newest_changes)).subquery("entries")
-    query = select(union).order_by(union.c.occurred_at.desc(), union.c.kind.desc(), union.c.id.desc()).limit(limit)
+    query = (
+        select(union)
+        .order_by(union.c.occurred_at.desc(), union.c.kind.desc(), union.c.id.desc())
+        .limit(limit)
+    )
     return [to_entry(r) for r in conn.execute(query).mappings()]

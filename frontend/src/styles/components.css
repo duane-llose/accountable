@@ -12,7 +12,10 @@
   border: 0;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 120ms ease, box-shadow 120ms ease, transform 80ms ease;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 80ms ease;
 }
 
 .btn:hover {

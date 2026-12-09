@@ -15,7 +15,11 @@ describe('pipeline totals', () => {
       { value_cents: 2_000_000, probability: 10 },
       { value_cents: 1_000_000, probability: 33 },
     ];
-    expect(columnTotals(cards)).toEqual({ count: 3, value_cents: 4_000_000, expected_cents: 630_000 });
+    expect(columnTotals(cards)).toEqual({
+      count: 3,
+      value_cents: 4_000_000,
+      expected_cents: 630_000,
+    });
     expect(columnTotals([])).toEqual({ count: 0, value_cents: 0, expected_cents: 0 });
   });
 
@@ -26,6 +30,10 @@ describe('pipeline totals', () => {
       { open: false, cards: [{ value_cents: 9_000_000, probability: 100 }] },
       { open: false, cards: [{ value_cents: 7_000_000, probability: 0 }] },
     ];
-    expect(openTotals(columns)).toEqual({ count: 2, value_cents: 3_000_000, expected_cents: 1_100_000 });
+    expect(openTotals(columns)).toEqual({
+      count: 2,
+      value_cents: 3_000_000,
+      expected_cents: 1_100_000,
+    });
   });
 });

@@ -8,13 +8,19 @@ import { ActivityForm } from './ActivityForm';
 
 let api: ReturnType<typeof mockApi>;
 
-const echo = (_url: URL, init?: RequestInit) => ({ id: 7, kind: 'activity', ...JSON.parse(String(init?.body)) });
+const echo = (_url: URL, init?: RequestInit) => ({
+  id: 7,
+  kind: 'activity',
+  ...JSON.parse(String(init?.body)),
+});
 
 beforeEach(() => {
   setToday('2026-06-15T10:00:00');
   api = mockApi({
     'GET /search-options/contacts': [{ id: 3, name: 'Nadia Kerr', organization: null }],
-    'GET /search-options/deals': [{ id: 5, name: 'Claims workflow', organization: { id: 1, name: 'Halberd' } }],
+    'GET /search-options/deals': [
+      { id: 5, name: 'Claims workflow', organization: { id: 1, name: 'Halberd' } },
+    ],
     'POST /activities': echo,
     'PATCH /activities/7': echo,
   });
@@ -45,7 +51,10 @@ describe('ActivityForm', () => {
     renderWithProviders(
       <ActivityForm
         open
-        initial={{ deal: { id: 5, name: 'Claims workflow' }, contact: { id: 3, name: 'Nadia Kerr' } }}
+        initial={{
+          deal: { id: 5, name: 'Claims workflow' },
+          contact: { id: 3, name: 'Nadia Kerr' },
+        }}
         onClose={onClose}
       />,
     );
@@ -67,11 +76,20 @@ describe('ActivityForm', () => {
   });
 
   it('logs from a contact page with only the contact', async () => {
-    renderWithProviders(<ActivityForm open initial={{ contact: { id: 3, name: 'Nadia Kerr' } }} onClose={() => {}} />);
+    renderWithProviders(
+      <ActivityForm open initial={{ contact: { id: 3, name: 'Nadia Kerr' } }} onClose={() => {}} />,
+    );
     expect(screen.getByRole('combobox', { name: 'Deal' })).toHaveTextContent('Choose a deal');
     await userEvent.type(screen.getByLabelText(/^Description/), 'Met at the trade show.');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(posted()).toMatchObject({ contact_id: 3, deal_id: null, type: 'note', follow_up_date: null }));
+    await waitFor(() =>
+      expect(posted()).toMatchObject({
+        contact_id: 3,
+        deal_id: null,
+        type: 'note',
+        follow_up_date: null,
+      }),
+    );
   });
 
   it('edits an activity with its saved values', async () => {
@@ -110,22 +128,34 @@ describe('ActivityForm', () => {
   });
 
   it('sends a time picked by hand', async () => {
-    renderWithProviders(<ActivityForm open initial={{ contact: { id: 3, name: 'Nadia Kerr' } }} onClose={() => {}} />);
+    renderWithProviders(
+      <ActivityForm open initial={{ contact: { id: 3, name: 'Nadia Kerr' } }} onClose={() => {}} />,
+    );
     await userEvent.type(screen.getByLabelText(/^Description/), 'Call from last week.');
     const when = screen.getByLabelText(/^When it happened/);
     await userEvent.clear(when);
     await userEvent.type(when, '2026-06-08T16:45');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(posted()).toMatchObject({ occurred_at: new Date('2026-06-08T16:45').toISOString() }));
+    await waitFor(() =>
+      expect(posted()).toMatchObject({ occurred_at: new Date('2026-06-08T16:45').toISOString() }),
+    );
   });
 
   it('shows the server field errors under the fields', async () => {
     api = mockApi({
       'POST /activities': () => {
-        throw [422, { detail: 'Check the fields marked below.', errors: { deal_id: 'Choose a deal that exists.' } }];
+        throw [
+          422,
+          {
+            detail: 'Check the fields marked below.',
+            errors: { deal_id: 'Choose a deal that exists.' },
+          },
+        ];
       },
     });
-    renderWithProviders(<ActivityForm open initial={{ deal: { id: 99, name: 'Gone' } }} onClose={() => {}} />);
+    renderWithProviders(
+      <ActivityForm open initial={{ deal: { id: 99, name: 'Gone' } }} onClose={() => {}} />,
+    );
     await userEvent.type(screen.getByLabelText(/^Description/), 'Note');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Choose a deal that exists.')).toBeVisible();

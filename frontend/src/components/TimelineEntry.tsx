@@ -12,11 +12,17 @@ export const ACTIVITY_ICON = { note: FileText, call: Phone, email: Mail } as con
 /** "Deal created at New" or "Moved from Proposal to Negotiation". */
 export function stageChangeTitle(entry: Pick<Entry, 'from_stage' | 'to_stage'>): string {
   const to = STAGE_LABEL[entry.to_stage!];
-  return entry.from_stage ? `Moved from ${STAGE_LABEL[entry.from_stage]} to ${to}` : `Deal created at ${to}`;
+  return entry.from_stage
+    ? `Moved from ${STAGE_LABEL[entry.from_stage]} to ${to}`
+    : `Deal created at ${to}`;
 }
 
 /** Overdue before today; due soon today and in the next 7 days. */
-export function followUpTone(date: string, done: boolean, today = todayIso()): 'overdue' | 'soon' | 'later' | 'done' {
+export function followUpTone(
+  date: string,
+  done: boolean,
+  today = todayIso(),
+): 'overdue' | 'soon' | 'later' | 'done' {
   if (done) return 'done';
   if (date < today) return 'overdue';
   if (date <= addDays(today, 7)) return 'soon';
@@ -55,7 +61,8 @@ export function TimelineEntry({ entry, current, onEdit, onDelete }: Props) {
 
   const type = entry.type!;
   const Icon = ACTIVITY_ICON[type];
-  const showContact = entry.contact && !(current.kind === 'contact' && current.id === entry.contact.id);
+  const showContact =
+    entry.contact && !(current.kind === 'contact' && current.id === entry.contact.id);
   const showDeal = entry.deal && !(current.kind === 'deal' && current.id === entry.deal.id);
 
   return (
@@ -71,7 +78,9 @@ export function TimelineEntry({ entry, current, onEdit, onDelete }: Props) {
         <div className="tl-meta">
           <span className="mono">{when}</span>
           <span className="tl-type">{ACTIVITY_LABEL[type]}</span>
-          {showContact ? <Link to={`/contacts/${entry.contact!.id}`}>{entry.contact!.name}</Link> : null}
+          {showContact ? (
+            <Link to={`/contacts/${entry.contact!.id}`}>{entry.contact!.name}</Link>
+          ) : null}
           {showDeal ? <Link to={`/deals/${entry.deal!.id}`}>{entry.deal!.name}</Link> : null}
         </div>
         {entry.follow_up_date ? (
@@ -89,8 +98,17 @@ export function TimelineEntry({ entry, current, onEdit, onDelete }: Props) {
         ) : null}
       </div>
       <div className="tl-actions">
-        {onEdit ? <IconButton label="Edit activity" icon={Pencil} onClick={() => onEdit(entry)} /> : null}
-        {onDelete ? <IconButton label="Delete activity" icon={Trash2} tone="danger" onClick={() => onDelete(entry)} /> : null}
+        {onEdit ? (
+          <IconButton label="Edit activity" icon={Pencil} onClick={() => onEdit(entry)} />
+        ) : null}
+        {onDelete ? (
+          <IconButton
+            label="Delete activity"
+            icon={Trash2}
+            tone="danger"
+            onClick={() => onDelete(entry)}
+          />
+        ) : null}
       </div>
     </li>
   );

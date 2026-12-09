@@ -31,7 +31,9 @@ def test_organization_must_exist(client):
 
 
 def test_bad_status_rejected(client):
-    response = client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "status": "vip"})
+    response = client.post(
+        "/api/contacts", json={"first_name": "A", "last_name": "B", "status": "vip"}
+    )
     assert response.status_code == 422
     assert "status" in response.json()["errors"]
 
@@ -57,7 +59,9 @@ def _names(client, **params):
 
 def test_search_across_fields(client, make):
     org = make.org(name="Halberd Insurance")
-    make.contact(first_name="Nadia", last_name="Kerr", email="nk@redfern.example", job_title="Head of IT")
+    make.contact(
+        first_name="Nadia", last_name="Kerr", email="nk@redfern.example", job_title="Head of IT"
+    )
     make.contact(first_name="Tom", last_name="Okafor", job_title="Operations Director")
     make.contact(first_name="Daniel", last_name="Ferreira", organization_id=org["id"])
 
@@ -89,12 +93,32 @@ def test_default_sort_by_name(client, make):
 def test_sort_both_ways(client, make, sort):
     a = make.org(name="Alpha")
     b = make.org(name="Bravo")
-    make.contact(first_name="A", last_name="One", organization_id=b["id"], job_title="Analyst",
-                 status="customer", email="c@x.example", phone="555-0003")
-    make.contact(first_name="B", last_name="Two", organization_id=a["id"], job_title="Buyer",
-                 status="lead", email="a@x.example", phone="555-0001")
-    make.contact(first_name="C", last_name="Three", job_title="Chief",
-                 status="qualified", email="b@x.example", phone="555-0002")
+    make.contact(
+        first_name="A",
+        last_name="One",
+        organization_id=b["id"],
+        job_title="Analyst",
+        status="customer",
+        email="c@x.example",
+        phone="555-0003",
+    )
+    make.contact(
+        first_name="B",
+        last_name="Two",
+        organization_id=a["id"],
+        job_title="Buyer",
+        status="lead",
+        email="a@x.example",
+        phone="555-0001",
+    )
+    make.contact(
+        first_name="C",
+        last_name="Three",
+        job_title="Chief",
+        status="qualified",
+        email="b@x.example",
+        phone="555-0002",
+    )
     asc = _names(client, sort=sort, order="asc")
     desc = _names(client, sort=sort, order="desc")
     if sort == "organization":
@@ -115,6 +139,11 @@ def test_picker_options(client, make):
     make.contact(first_name="Sol", last_name="Solo")
     names = [c["name"] for c in client.get("/api/search-options/contacts").json()]
     assert names == ["Ann Acme", "Ola Other", "Sol Solo"]
-    at_acme = client.get("/api/search-options/contacts", params={"organization_id": acme["id"]}).json()
+    at_acme = client.get(
+        "/api/search-options/contacts", params={"organization_id": acme["id"]}
+    ).json()
     assert [c["name"] for c in at_acme] == ["Ann Acme", "Sol Solo"]
-    assert [o["name"] for o in client.get("/api/search-options/organizations", params={"q": "ac"}).json()] == ["Acme"]
+    assert [
+        o["name"]
+        for o in client.get("/api/search-options/organizations", params={"q": "ac"}).json()
+    ] == ["Acme"]

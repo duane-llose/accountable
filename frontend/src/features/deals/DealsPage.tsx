@@ -21,7 +21,16 @@ import { percent, plural } from '../../lib/format';
 import { useUrlState } from '../../lib/useUrlState';
 import { DealForm } from './DealForm';
 
-const SORTS = ['name', 'organization', 'contact', 'stage', 'value', 'probability', 'expected', 'close_date'] as const;
+const SORTS = [
+  'name',
+  'organization',
+  'contact',
+  'stage',
+  'value',
+  'probability',
+  'expected',
+  'close_date',
+] as const;
 const STATES = ['open', 'won', 'lost'] as const;
 type State = (typeof STATES)[number];
 const PAGE_SIZE = 50;
@@ -51,13 +60,41 @@ const columns: Column<Deal>[] = [
     sortKey: 'contact',
     maxWidth: 140,
     cell: (d) =>
-      d.contact ? <Link to={`/contacts/${d.contact.id}`}>{d.contact.name}</Link> : <span className="cell-muted">No main contact</span>,
+      d.contact ? (
+        <Link to={`/contacts/${d.contact.id}`}>{d.contact.name}</Link>
+      ) : (
+        <span className="cell-muted">No main contact</span>
+      ),
   },
   { id: 'stage', header: 'Stage', sortKey: 'stage', cell: (d) => <StageBadge stage={d.stage} /> },
-  { id: 'value', header: 'Value (USD)', sortKey: 'value', align: 'right', cell: (d) => <Money cents={d.value_cents} /> },
-  { id: 'probability', header: 'Probability', sortKey: 'probability', align: 'right', cell: (d) => percent(d.probability) },
-  { id: 'expected', header: 'Expected revenue', sortKey: 'expected', align: 'right', cell: (d) => <Money cents={d.expected_cents} /> },
-  { id: 'close_date', header: 'Close date', sortKey: 'close_date', align: 'right', cell: (d) => <CloseDate deal={d} /> },
+  {
+    id: 'value',
+    header: 'Value (USD)',
+    sortKey: 'value',
+    align: 'right',
+    cell: (d) => <Money cents={d.value_cents} />,
+  },
+  {
+    id: 'probability',
+    header: 'Probability',
+    sortKey: 'probability',
+    align: 'right',
+    cell: (d) => percent(d.probability),
+  },
+  {
+    id: 'expected',
+    header: 'Expected revenue',
+    sortKey: 'expected',
+    align: 'right',
+    cell: (d) => <Money cents={d.expected_cents} />,
+  },
+  {
+    id: 'close_date',
+    header: 'Close date',
+    sortKey: 'close_date',
+    align: 'right',
+    cell: (d) => <CloseDate deal={d} />,
+  },
 ];
 
 export function DealsPage() {
@@ -141,12 +178,26 @@ export function DealsPage() {
               stale={list.isPlaceholderData}
               actions={(d) => (
                 <>
-                  <IconButton label={`Edit ${d.name}`} icon={Pencil} onClick={() => setForm({ editId: d.id })} />
-                  <IconButton label={`Delete ${d.name}`} icon={Trash2} tone="danger" onClick={() => setDeleting(d)} />
+                  <IconButton
+                    label={`Edit ${d.name}`}
+                    icon={Pencil}
+                    onClick={() => setForm({ editId: d.id })}
+                  />
+                  <IconButton
+                    label={`Delete ${d.name}`}
+                    icon={Trash2}
+                    tone="danger"
+                    onClick={() => setDeleting(d)}
+                  />
                 </>
               )}
             />
-            <Pagination page={state.page} pageSize={PAGE_SIZE} total={list.data.total} onPage={(page) => update({ page })} />
+            <Pagination
+              page={state.page}
+              pageSize={PAGE_SIZE}
+              total={list.data.total}
+              onPage={(page) => update({ page })}
+            />
           </>
         )}
       </section>

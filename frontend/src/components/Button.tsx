@@ -15,7 +15,9 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
     <button
       ref={ref}
       type={type}
-      className={['btn', `btn-${variant}`, size === 'sm' ? 'btn-sm' : '', className].filter(Boolean).join(' ')}
+      className={['btn', `btn-${variant}`, size === 'sm' ? 'btn-sm' : '', className]
+        .filter(Boolean)
+        .join(' ')}
       {...rest}
     >
       {Icon ? <Icon size={16} strokeWidth={2} aria-hidden="true" /> : null}

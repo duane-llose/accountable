@@ -17,7 +17,15 @@ type HeaderProps = {
 };
 
 /** The panel across the top of a record page (R18). */
-export function RecordHeader({ back, title, facts, onEdit, onDelete, extraActions, children }: HeaderProps) {
+export function RecordHeader({
+  back,
+  title,
+  facts,
+  onEdit,
+  onDelete,
+  extraActions,
+  children,
+}: HeaderProps) {
   return (
     <header className="panel record-header">
       <Link className="record-back" to={back.to}>
@@ -65,7 +73,13 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
       {items.map(([label, value]) => (
         <div key={label} className="detail-row">
           <dt>{label}</dt>
-          <dd>{value === null || value === undefined || value === '' ? <span className="muted">None</span> : value}</dd>
+          <dd>
+            {value === null || value === undefined || value === '' ? (
+              <span className="muted">None</span>
+            ) : (
+              value
+            )}
+          </dd>
         </div>
       ))}
     </dl>
@@ -73,7 +87,15 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
 }
 
 /** A short list of linked records, or a muted line when there are none. */
-export function LinkedList({ label, empty, children }: { label: string; empty: string; children: ReactNode[] }) {
+export function LinkedList({
+  label,
+  empty,
+  children,
+}: {
+  label: string;
+  empty: string;
+  children: ReactNode[];
+}) {
   if (children.length === 0) return <p className="muted linked-empty">{empty}</p>;
   return (
     <ul className="linked-list" aria-label={label}>

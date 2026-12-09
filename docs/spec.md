@@ -234,6 +234,7 @@ Each requirement has an ID so tests and status notes can refer to it.
 - **R46** The app works in current Chrome and Edge, with no errors or warnings in the console.
 - **R47** The app never needs the internet: no fonts, scripts or images are loaded from other sites.
 - **R48** The interface text follows the brand's tone: plain business English, short labels, no jargon, no exclamation marks and no emojis.
+- **R49** `npm run check` gates every change: formatting, lint, a cyclomatic complexity of at most 15 per function, types, no secrets in the repo, and every test suite with at least 80% unit test coverage. It fails if any of them fails.
 
 ## Design
 
@@ -257,6 +258,9 @@ pyproject.toml, uv.lock backend dependencies
 scripts/dev.mjs         first-run install, then starts both servers (decision 4)
 scripts/seed.mjs        refuses while the backend's port is in use, then runs the backend seed
 scripts/test.mjs        every suite, then a summary (see Commands)
+scripts/check.mjs       every check and suite, then a summary (see Commands)
+scripts/steps.mjs       runs steps and summarizes them, and lists the test suites
+.gitleaks.toml          gitleaks' default rules, skipping git-ignored files
 scripts/gen-api.mjs     writes the OpenAPI schema and generates frontend/src/api/schema.d.ts
 scripts/lib.mjs         small helpers the scripts share (Node built-ins only)
 backend/
@@ -308,6 +312,10 @@ data/                   accountable.db (ignored by git)
 | Running both servers | concurrently |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Pydantic |
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
+| Coverage | Vitest's v8 coverage, pytest-cov |
+| Formatting and lint | Prettier, ESLint (typescript-eslint, React Hooks, jsx-a11y), ruff |
+| Type checks | tsc, ty |
+| Secrets | gitleaks |
 
 Dates are input with the browser's own date and time fields, which work well in Chrome and Edge. Money and dates are formatted with `Intl`.
 
@@ -570,7 +578,15 @@ These follow the brand's tone (R48).
 ### Commands
 
 - `npm run dev`: the first-run install (decision 4), then the backend (`uv run uvicorn accountable.main:app --reload`) and Vite together through concurrently, then the browser opens at `http://127.0.0.1:5173`.
-- `npm test`: typecheck and Vitest, then pytest, then typecheck and Playwright. It runs all three even when one fails, prints a summary, and exits with a failure if any of them failed. A stray `.only` counts as a failure. `npm run test:unit`, `npm run test:backend` and `npm run test:e2e` run one suite each.
+- `npm test`: typecheck and Vitest, then pytest, then typecheck and Playwright. It runs all three even when one fails, prints a summary, and exits with a failure if any of them failed. A stray `.only` counts as a failure. Vitest and pytest measure coverage, and each fails under 80% (Vitest on lines, statements, functions and branches; pytest on lines and branches together). `npm run test:unit`, `npm run test:backend` and `npm run test:e2e` run one suite each, without coverage.
+- `npm run check`: every check, then `npm test`, with a summary at the end. It runs them all even when one fails, and exits with a failure if any failed:
+  - Prettier and ESLint for the frontend: the recommended JavaScript, typescript-eslint, React Hooks and jsx-a11y rules, with the generated `schema.d.ts` left out
+  - ruff format and ruff check for the backend, with ruff's default rules
+  - ESLint's `complexity` and ruff's `C901` rules, each at a maximum cyclomatic complexity of 15 per function
+  - tsc for the frontend and ty for the backend
+  - gitleaks over the git history and over the files on disk. It uses the default rules and skips git-ignored files such as `.env`, `node_modules` and the database. It needs gitleaks installed.
+- `npm run check:quick`: the same without the end-to-end tests.
+- `npm run format`: Prettier for the frontend, and ruff's import sorting and formatting for the backend. Lines are up to 100 characters.
 - `npm run seed`: resets `data/accountable.db` to fresh sample data. `npm run seed -- --large` loads the performance data set.
 - `npm run gen:api`: regenerates the frontend's API types (`frontend/src/api/schema.d.ts`) from the backend's OpenAPI schema, after an API change.
 - Environment variables:
@@ -595,6 +611,7 @@ These follow the brand's tone (R48).
   - form validation and the stage-to-probability behavior in the deal form
   - the delete dialog's wording from impact counts
   - rendering timeline entries
+  - every page, the dashboard's tiles and charts, the pipeline board by keyboard and pointer, the app shell and the API hooks, against a stubbed API
 - **End to end (Playwright with Chrome)**, against its own database in a temporary folder, reset to the sample data at the start of each test file, with the date fixed at 2026-06-15. The tests serve a production build (`vite build`, then `vite preview` on port 5174 with the same `/api` proxy) and their own backend on port 8001, so they run alongside `npm run dev`. Where Google Chrome isn't installed, they use Playwright's own Chromium. They cover:
   - start on the dashboard and check that sample data appears on every screen
   - add, search, sort, edit and delete for each table, then refresh and check that it held

@@ -15,7 +15,13 @@ import { websiteHref, websiteLabel } from '../../lib/website';
 import { ActivityForm } from '../activities/ActivityForm';
 import { ContactForm } from '../contacts/ContactForm';
 import { DealForm } from '../deals/DealForm';
-import { DetailList, LinkedList, RecordHeader, RecordLayout, RecordSkeleton } from '../records/RecordParts';
+import {
+  DetailList,
+  LinkedList,
+  RecordHeader,
+  RecordLayout,
+  RecordSkeleton,
+} from '../records/RecordParts';
 import { OrganizationForm } from './OrganizationForm';
 
 const BACK = { to: '/organizations', label: 'Organizations' };
@@ -32,7 +38,15 @@ export function OrganizationPage() {
   const [activity, setActivity] = useState<TimelineEntry | null>(null);
 
   if (query.isPending) return <RecordSkeleton />;
-  if (query.isError) return <ErrorState error={query.error} what="the organization" back={BACK} onRetry={() => query.refetch()} />;
+  if (query.isError)
+    return (
+      <ErrorState
+        error={query.error}
+        what="the organization"
+        back={BACK}
+        onRetry={() => query.refetch()}
+      />
+    );
 
   const org = query.data;
   const ref = { id: org.id, name: org.name };
@@ -119,13 +133,22 @@ export function OrganizationPage() {
         }
         timeline={
           <Panel title="Timeline" note="Activities and stage changes">
-            <Timeline kind="organizations" id={org.id} onEdit={setActivity} emptyMessage="Nothing logged for this organization yet." />
+            <Timeline
+              kind="organizations"
+              id={org.id}
+              onEdit={setActivity}
+              emptyMessage="Nothing logged for this organization yet."
+            />
           </Panel>
         }
       />
       <OrganizationForm open={editing} editId={org.id} onClose={() => setEditing(false)} />
       <ContactForm open={adding === 'contact'} organization={ref} onClose={() => setAdding(null)} />
-      <DealForm open={adding === 'deal'} initial={{ organization: ref }} onClose={() => setAdding(null)} />
+      <DealForm
+        open={adding === 'deal'}
+        initial={{ organization: ref }}
+        onClose={() => setAdding(null)}
+      />
       <ActivityForm open={activity !== null} entry={activity} onClose={() => setActivity(null)} />
       <ConfirmDelete
         kind="organization"

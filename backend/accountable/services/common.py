@@ -1,5 +1,7 @@
 """Helpers shared by the services: paging, sorting and searching."""
 
+from collections.abc import Mapping, Sequence
+
 from sqlalchemy import ColumnElement, Connection, Select, and_, func, or_, select
 
 from ..errors import FieldError
@@ -20,7 +22,7 @@ def search_filter(term: str | None, *columns: ColumnElement) -> ColumnElement | 
 
 
 def order_by(
-    sort: str, order: str, sorts: dict[str, list[ColumnElement]], tiebreak: ColumnElement
+    sort: str, order: str, sorts: Mapping[str, Sequence[ColumnElement]], tiebreak: ColumnElement
 ) -> list:
     if sort not in sorts:
         raise FieldError({"sort": f"Sort by one of: {', '.join(sorts)}."})
@@ -50,6 +52,8 @@ def count_of(query: Select) -> Select:
 
 def required(fields: dict, *names: str) -> None:
     """An update may leave a required field out, but may not clear it."""
-    errors = {name: "This field is required." for name in names if name in fields and fields[name] is None}
+    errors = {
+        name: "This field is required." for name in names if name in fields and fields[name] is None
+    }
     if errors:
         raise FieldError(errors)

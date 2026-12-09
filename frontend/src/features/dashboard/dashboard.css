@@ -5,10 +5,18 @@
   align-items: stretch;
 }
 
-.span-3 { grid-column: span 3; }
-.span-4 { grid-column: span 4; }
-.span-6 { grid-column: span 6; }
-.span-8 { grid-column: span 8; }
+.span-3 {
+  grid-column: span 3;
+}
+.span-4 {
+  grid-column: span 4;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-8 {
+  grid-column: span 8;
+}
 
 /* Row 1: tiles */
 .tile {
@@ -101,9 +109,16 @@
   gap: 2px;
   height: 40px;
   margin: 10px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.seg-item {
+  display: flex;
 }
 
 .seg-part {
+  flex: 1;
   border-radius: 4px;
   min-width: 4px;
   cursor: pointer;
@@ -220,11 +235,6 @@
   align-items: center;
   gap: 12px;
   border-radius: 6px;
-}
-
-.funnel-row:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .funnel-name {
@@ -400,6 +410,12 @@
 }
 
 @media (max-width: 1180px) {
-  .tile { grid-column: span 6; }
-  .span-8, .span-4, .span-6 { grid-column: span 12; }
+  .tile {
+    grid-column: span 6;
+  }
+  .span-8,
+  .span-4,
+  .span-6 {
+    grid-column: span 12;
+  }
 }

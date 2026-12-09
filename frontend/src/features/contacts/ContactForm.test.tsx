@@ -11,7 +11,10 @@ beforeEach(() => {
   api = mockApi({
     'GET /meta': META,
     'GET /search-options/organizations': [{ id: 4, name: 'Larchmont Freight' }],
-    'POST /contacts': (_url: URL, init?: RequestInit) => ({ id: 1, ...JSON.parse(String(init?.body)) }),
+    'POST /contacts': (_url: URL, init?: RequestInit) => ({
+      id: 1,
+      ...JSON.parse(String(init?.body)),
+    }),
   });
 });
 
@@ -54,8 +57,12 @@ describe('ContactForm', () => {
   });
 
   it('starts with the organization picked when opened from an organization', async () => {
-    renderWithProviders(<ContactForm open organization={{ id: 4, name: 'Larchmont Freight' }} onClose={() => {}} />);
-    expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveTextContent('Larchmont Freight');
+    renderWithProviders(
+      <ContactForm open organization={{ id: 4, name: 'Larchmont Freight' }} onClose={() => {}} />,
+    );
+    expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveTextContent(
+      'Larchmont Freight',
+    );
     await userEvent.type(screen.getByLabelText(/^First name/), 'Tom');
     await userEvent.type(screen.getByLabelText(/^Last name/), 'Okafor');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));

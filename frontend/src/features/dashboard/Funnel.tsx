@@ -10,7 +10,8 @@ import { ChartTip } from './ChartTip';
 export function Funnel({ steps, since }: { steps: FunnelStep[]; since: string }) {
   const [hover, setHover] = useState<string | null>(null);
   const top = Math.max(1, ...steps.map((s) => s.value_cents));
-  const share = (s: FunnelStep) => (s.pct_of_previous === null ? 'Started' : `${percent(s.pct_of_previous)} of previous`);
+  const share = (s: FunnelStep) =>
+    s.pct_of_previous === null ? 'Started' : `${percent(s.pct_of_previous)} of previous`;
 
   return (
     <ChartPanel
@@ -39,7 +40,9 @@ export function Funnel({ steps, since }: { steps: FunnelStep[]; since: string })
                 <td>{s.label}</td>
                 <td className="align-right">{count(s.count)}</td>
                 <td className="align-right">{money(s.value_cents)}</td>
-                <td className="align-right">{s.pct_of_previous === null ? '' : `${s.pct_of_previous}%`}</td>
+                <td className="align-right">
+                  {s.pct_of_previous === null ? '' : `${s.pct_of_previous}%`}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -51,22 +54,28 @@ export function Funnel({ steps, since }: { steps: FunnelStep[]; since: string })
           <li
             key={s.stage}
             className="funnel-row"
-            tabIndex={0}
             aria-label={`${s.label}: ${plural(s.count, 'deal')}, ${money(s.value_cents)}, ${share(s)}`}
             onMouseEnter={() => setHover(s.stage)}
             onMouseLeave={() => setHover(null)}
-            onFocus={() => setHover(s.stage)}
-            onBlur={() => setHover(null)}
           >
             <span className="funnel-name">{s.label}</span>
             <span className="funnel-bar">
-              <span style={{ width: `${(s.value_cents / top) * 100}%`, background: STAGE_CHART_COLOR[s.stage] }} />
+              <span
+                style={{
+                  width: `${(s.value_cents / top) * 100}%`,
+                  background: STAGE_CHART_COLOR[s.stage],
+                }}
+              />
               {hover === s.stage ? (
                 <span className="funnel-tip">
                   <ChartTip
                     title={`Reached ${s.label}`}
                     value={`${money(s.value_cents)} · ${plural(s.count, 'deal')}`}
-                    detail={s.pct_of_previous === null ? undefined : `${s.pct_of_previous}% of the previous stage's value`}
+                    detail={
+                      s.pct_of_previous === null
+                        ? undefined
+                        : `${s.pct_of_previous}% of the previous stage's value`
+                    }
                   />
                 </span>
               ) : null}

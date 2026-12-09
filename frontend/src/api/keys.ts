@@ -10,15 +10,43 @@ export const keys = {
   pipeline: ['pipeline'] as const,
   dashboard: ['dashboard'] as const,
   followUps: ['follow-ups'] as const,
-  options: (kind: 'organizations' | 'contacts' | 'deals', params: object) => ['options', kind, params] as const,
+  options: (kind: 'organizations' | 'contacts' | 'deals', params: object) =>
+    ['options', kind, params] as const,
 };
 
 /** What each kind of change refreshes (R40). Every change to records can move
  * counts, totals, names and timelines shown elsewhere, so the lists, record
  * pages, pipeline and dashboard are all refreshed. */
 export const invalidates = {
-  organization: [['organizations'], ['contacts'], ['deals'], ['timeline'], ['pipeline'], ['dashboard'], ['follow-ups'], ['options']],
-  contact: [['contacts'], ['organizations'], ['deals'], ['timeline'], ['pipeline'], ['dashboard'], ['follow-ups'], ['options']],
-  deal: [['deals'], ['organizations'], ['contacts'], ['timeline'], ['pipeline'], ['dashboard'], ['follow-ups'], ['options']],
+  organization: [
+    ['organizations'],
+    ['contacts'],
+    ['deals'],
+    ['timeline'],
+    ['pipeline'],
+    ['dashboard'],
+    ['follow-ups'],
+    ['options'],
+  ],
+  contact: [
+    ['contacts'],
+    ['organizations'],
+    ['deals'],
+    ['timeline'],
+    ['pipeline'],
+    ['dashboard'],
+    ['follow-ups'],
+    ['options'],
+  ],
+  deal: [
+    ['deals'],
+    ['organizations'],
+    ['contacts'],
+    ['timeline'],
+    ['pipeline'],
+    ['dashboard'],
+    ['follow-ups'],
+    ['options'],
+  ],
   activity: [['timeline'], ['dashboard'], ['follow-ups']],
 } as const;

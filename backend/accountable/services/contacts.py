@@ -28,7 +28,9 @@ def _select():
         contacts,
         full_name.label("name"),
         organizations.c.name.label("organization_name"),
-    ).select_from(contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id))
+    ).select_from(
+        contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
+    )
 
 
 def _to_row(row) -> dict:
@@ -93,14 +95,18 @@ def get(conn: Connection, contact_id: int) -> Contact:
 def _check_organization(conn: Connection, organization_id: int | None) -> None:
     if organization_id is None:
         return
-    found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
+    found = conn.execute(
+        select(organizations.c.id).where(organizations.c.id == organization_id)
+    ).first()
     if not found:
         raise FieldError({"organization_id": "Choose an organization that exists."})
 
 
 def create(conn: Connection, data: ContactCreate) -> Contact:
     _check_organization(conn, data.organization_id)
-    contact_id = conn.execute(insert(contacts).values(**data.model_dump())).inserted_primary_key[0]
+    contact_id = conn.execute(
+        insert(contacts).values(**data.model_dump()).returning(contacts.c.id)
+    ).scalar_one()
     return get(conn, contact_id)
 
 
@@ -117,7 +123,9 @@ def update_contact(conn: Connection, contact_id: int, data: ContactUpdate) -> Co
 
 def delete_impact(conn: Connection, contact_id: int) -> DeleteImpact:
     _row(conn, contact_id)
-    deal_count = conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one()
+    deal_count = conn.execute(
+        select(func.count()).where(deals.c.contact_id == contact_id)
+    ).scalar_one()
     return DeleteImpact(
         deals=deal_count,
         activities=cleanup.count_orphans(conn, contact_ids=[contact_id]),

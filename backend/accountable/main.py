@@ -42,7 +42,9 @@ def install_host_check(app: FastAPI) -> None:
     @app.middleware("http")
     async def local_hosts_only(request: Request, call_next):
         if host_name(request.headers.get("host", "")) not in ALLOWED_HOSTS:
-            return JSONResponse(status_code=400, content={"detail": "Accountable only answers on 127.0.0.1."})
+            return JSONResponse(
+                status_code=400, content={"detail": "Accountable only answers on 127.0.0.1."}
+            )
         return await call_next(request)
 
 

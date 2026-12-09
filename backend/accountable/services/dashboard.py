@@ -13,6 +13,7 @@ from ..schemas import (
     FunnelStep,
     MonthPoint,
     StageFigure,
+    StageKey,
     Tiles,
     WonThisMonth,
 )
@@ -49,7 +50,9 @@ def _months(conn: Connection, today: date) -> list[MonthPoint]:
     for back in range(11, -1, -1):
         key = month_start(today, back).strftime("%Y-%m")
         count, value = found.get(key, (0, 0))
-        points.append(MonthPoint(month=key, won_count=count, won_value_cents=value, partial=back == 0))
+        points.append(
+            MonthPoint(month=key, won_count=count, won_value_cents=value, partial=back == 0)
+        )
     return points
 
 
@@ -77,7 +80,7 @@ def _pipeline_by_stage(conn: Connection) -> list[StageFigure]:
     ]
 
 
-FUNNEL_STAGES = [*rules.OPEN_STAGES, "won"]
+FUNNEL_STAGES: list[StageKey] = [*rules.OPEN_STAGES, "won"]
 # How far along each stage is. Lost doesn't count as later than anything.
 REACH = {"new": 1, "qualified": 2, "proposal": 3, "negotiation": 4, "won": 5, "lost": 0}
 
@@ -136,9 +139,21 @@ def dashboard(conn: Connection) -> Dashboard:
     last_month = month_start(today, 1)
 
     open_pipeline = _figure(conn, is_open)
-    expected = conn.execute(select(func.coalesce(func.sum(expected_sql), 0)).where(is_open)).scalar_one()
-    won = _figure(conn, deals.c.stage == "won", deals.c.close_date >= this_month, deals.c.close_date < next_month)
-    won_last = _figure(conn, deals.c.stage == "won", deals.c.close_date >= last_month, deals.c.close_date < this_month)
+    expected = conn.execute(
+        select(func.coalesce(func.sum(expected_sql), 0)).where(is_open)
+    ).scalar_one()
+    won = _figure(
+        conn,
+        deals.c.stage == "won",
+        deals.c.close_date >= this_month,
+        deals.c.close_date < next_month,
+    )
+    won_last = _figure(
+        conn,
+        deals.c.stage == "won",
+        deals.c.close_date >= last_month,
+        deals.c.close_date < this_month,
+    )
     follow_ups = activity_service.follow_ups(conn)
 
     funnel_since = month_start(today, 11)

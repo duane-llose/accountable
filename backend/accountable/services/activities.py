@@ -7,7 +7,14 @@ from sqlalchemy import Connection, and_, func, insert, literal, select, update
 from .. import clock
 from ..db import activities, contacts, deals, organizations
 from ..errors import FieldError, NotFound
-from ..schemas import Activity, ActivityCreate, ActivityUpdate, FollowUpGroup, FollowUps, TimelineEntry
+from ..schemas import (
+    Activity,
+    ActivityCreate,
+    ActivityUpdate,
+    FollowUpGroup,
+    FollowUps,
+    TimelineEntry,
+)
 
 FOLLOW_UP_LIMIT = 100
 
@@ -76,12 +83,16 @@ def _check_links(conn: Connection, contact_id: int | None, deal_id: int | None) 
     if contact_id is None and deal_id is None:
         message = "Choose a contact or a deal."
         raise FieldError({"contact_id": message, "deal_id": message})
-    if contact_id is not None:
-        if not conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first():
-            raise FieldError({"contact_id": "Choose a contact that exists."})
-    if deal_id is not None:
-        if not conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first():
-            raise FieldError({"deal_id": "Choose a deal that exists."})
+    if (
+        contact_id is not None
+        and not conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first()
+    ):
+        raise FieldError({"contact_id": "Choose a contact that exists."})
+    if (
+        deal_id is not None
+        and not conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first()
+    ):
+        raise FieldError({"deal_id": "Choose a deal that exists."})
 
 
 def create(conn: Connection, data: ActivityCreate) -> Activity:
@@ -89,10 +100,13 @@ def create(conn: Connection, data: ActivityCreate) -> Activity:
     if data.deal_id is not None and contact_id is None:
         # Logged on a deal: link the deal's main contact too, so it shows in
         # both timelines. The link is fixed from now on.
-        contact_id = conn.execute(select(deals.c.contact_id).where(deals.c.id == data.deal_id)).scalar()
+        contact_id = conn.execute(
+            select(deals.c.contact_id).where(deals.c.id == data.deal_id)
+        ).scalar()
     _check_links(conn, contact_id, data.deal_id)
     activity_id = conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             type=data.type,
             contact_id=contact_id,
             deal_id=data.deal_id,
@@ -101,12 +115,15 @@ def create(conn: Connection, data: ActivityCreate) -> Activity:
             follow_up_date=data.follow_up_date,
             follow_up_done=data.follow_up_done,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
     return get(conn, activity_id)
 
 
 def update_activity(conn: Connection, activity_id: int, data: ActivityUpdate) -> Activity:
-    current = conn.execute(select(activities).where(activities.c.id == activity_id)).mappings().first()
+    current = (
+        conn.execute(select(activities).where(activities.c.id == activity_id)).mappings().first()
+    )
     if current is None:
         raise NotFound("Activity")
     fields = data.model_dump(exclude_unset=True)
@@ -133,7 +150,9 @@ def follow_ups(conn: Connection) -> FollowUps:
     """Open follow-ups: overdue, due today, and due in the next 7 days."""
     today = clock.today()
     # "= 0" rather than "IS 0", so SQLite uses the partial index of open follow-ups.
-    open_follow_up = and_(activities.c.follow_up_done == False, activities.c.follow_up_date.is_not(None))
+    open_follow_up = and_(
+        activities.c.follow_up_done == False, activities.c.follow_up_date.is_not(None)
+    )
     groups = {
         "overdue": activities.c.follow_up_date < today,
         "today": activities.c.follow_up_date == today,

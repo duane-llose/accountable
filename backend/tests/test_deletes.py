@@ -2,10 +2,9 @@
 counts that the warning shows, and that each delete is all-or-nothing."""
 
 import pytest
-from sqlalchemy import func, select
-
 from accountable.db import activities, contacts, deals, organizations, stage_changes
 from accountable.services import cleanup
+from sqlalchemy import func, select
 
 
 def _count(engine, table, *where):
@@ -68,7 +67,14 @@ def test_organization_delete(client, engine, world):
     assert _exists(client, "contacts", world["tom"])
     assert not _exists(client, "deals", world["deal_a"])
     assert not _exists(client, "deals", world["deal_b"])
-    assert _count(engine, stage_changes, stage_changes.c.deal_id.in_([world["deal_a"]["id"], world["deal_b"]["id"]])) == 0
+    assert (
+        _count(
+            engine,
+            stage_changes,
+            stage_changes.c.deal_id.in_([world["deal_a"]["id"], world["deal_b"]["id"]]),
+        )
+        == 0
+    )
 
     acts = world["acts"]
     assert not _exists(client, "activities", acts["b_only_1"])
@@ -124,7 +130,10 @@ def test_impact_of_missing_record_is_404(client):
 
 
 def _snapshot(engine):
-    return {t.name: _count(engine, t) for t in (organizations, contacts, deals, activities, stage_changes)}
+    return {
+        t.name: _count(engine, t)
+        for t in (organizations, contacts, deals, activities, stage_changes)
+    }
 
 
 @pytest.mark.parametrize("kind", ["organizations", "contacts", "deals"])
@@ -137,7 +146,9 @@ def test_failure_mid_delete_changes_nothing(client, engine, world, monkeypatch, 
         raise RuntimeError("disk on fire")
 
     monkeypatch.setattr(cleanup, "delete_orphans", delete_then_fail)
-    record = {"organizations": world["org"], "contacts": world["tom"], "deals": world["deal_b"]}[kind]
+    record = {"organizations": world["org"], "contacts": world["tom"], "deals": world["deal_b"]}[
+        kind
+    ]
     response = client.delete(f"/api/{kind}/{record['id']}")
     assert response.status_code == 500
     assert _snapshot(engine) == before

@@ -68,7 +68,11 @@ export function addDays(iso: string, days: number): string {
   return toIsoDate(date);
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
 const shortDateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 const longDateFmt = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
@@ -89,7 +93,9 @@ export function formatDate(iso: string): string {
 /** `Dec 5`, with the year added when it isn't this year. */
 export function formatShortDate(iso: string, now: Date = new Date()): string {
   const date = parseDate(iso);
-  return date.getFullYear() === now.getFullYear() ? shortDateFmt.format(date) : dateFmt.format(date);
+  return date.getFullYear() === now.getFullYear()
+    ? shortDateFmt.format(date)
+    : dateFmt.format(date);
 }
 
 /** `Dec 5`, always without the year, for tight spaces such as pipeline cards. */

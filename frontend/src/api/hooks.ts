@@ -67,7 +67,8 @@ function useList<T>(kind: RecordKind, params: ListParams) {
   });
 }
 
-export const useOrganizations = (params: ListParams) => useList<OrganizationRow>('organizations', params);
+export const useOrganizations = (params: ListParams) =>
+  useList<OrganizationRow>('organizations', params);
 export const useContacts = (params: ListParams) => useList<ContactRow>('contacts', params);
 export const useDeals = (params: ListParams) => useList<Deal>('deals', params);
 
@@ -86,7 +87,8 @@ export const useDeal = (id: number) => useDetail<Deal>('deals', id);
 export function useDeleteImpact(kind: RecordKind, id: number | null) {
   return useQuery({
     queryKey: keys.impact(kind, id ?? -1),
-    queryFn: ({ signal }) => api.get<DeleteImpact>(`/${kind}/${id}/delete-impact`, undefined, signal),
+    queryFn: ({ signal }) =>
+      api.get<DeleteImpact>(`/${kind}/${id}/delete-impact`, undefined, signal),
     enabled: id !== null,
     staleTime: 0,
     gcTime: 0,
@@ -134,7 +136,11 @@ export function useOrganizationOptions(q: string, enabled = true) {
   });
 }
 
-export function useContactOptions(q: string, organizationId: number | null | undefined, enabled = true) {
+export function useContactOptions(
+  q: string,
+  organizationId: number | null | undefined,
+  enabled = true,
+) {
   const params = { q, organization_id: organizationId ?? undefined };
   return useQuery({
     queryKey: keys.options('contacts', params),
@@ -160,7 +166,11 @@ type Change = keyof typeof invalidates;
 /** Refreshes what a change affects. Delete-impact counts are left alone
  * (they load fresh each time the dialog opens), and so is anything about a
  * record that was just deleted, which would only answer "not found". */
-export function refresh(queryClient: QueryClient, change: Change, deleted?: { kind: RecordKind; id: number }) {
+export function refresh(
+  queryClient: QueryClient,
+  change: Change,
+  deleted?: { kind: RecordKind; id: number },
+) {
   return Promise.all(
     invalidates[change].map((queryKey) =>
       queryClient.invalidateQueries({
@@ -170,7 +180,8 @@ export function refresh(queryClient: QueryClient, change: Change, deleted?: { ki
           if (key[1] === 'impact') return false;
           if (deleted) {
             if (key[0] === deleted.kind && key[2] === deleted.id) return false;
-            if (key[0] === 'timeline' && key[1] === deleted.kind && key[2] === deleted.id) return false;
+            if (key[0] === 'timeline' && key[1] === deleted.kind && key[2] === deleted.id)
+              return false;
           }
           return true;
         },
@@ -191,14 +202,20 @@ export function errorMessage(error: unknown, fallback: string): string {
 function useChange<Vars, Result>(
   change: Change,
   run: (vars: Vars) => Promise<Result>,
-  options: { success?: string | ((result: Result, vars: Vars) => string); failure: string; quietFieldErrors?: boolean },
+  options: {
+    success?: string | ((result: Result, vars: Vars) => string);
+    failure: string;
+    quietFieldErrors?: boolean;
+  },
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
     onSuccess: (result, vars) => {
       if (options.success) {
-        toast.success(typeof options.success === 'string' ? options.success : options.success(result, vars));
+        toast.success(
+          typeof options.success === 'string' ? options.success : options.success(result, vars),
+        );
       }
     },
     onError: (error) => {
@@ -212,7 +229,9 @@ export function useSaveOrganization() {
   return useChange(
     'organization',
     ({ id, data }: { id?: number; data: OrganizationCreate | OrganizationUpdate }) =>
-      id ? api.patch<Organization>(`/organizations/${id}`, data) : api.post<Organization>('/organizations', data),
+      id
+        ? api.patch<Organization>(`/organizations/${id}`, data)
+        : api.post<Organization>('/organizations', data),
     { success: 'Organization saved', failure: "Couldn't save the organization." },
   );
 }
@@ -258,7 +277,10 @@ export function useSaveActivity() {
     'activity',
     ({ id, data }: { id?: number; data: ActivityCreate | ActivityUpdate }) =>
       id ? api.patch<Activity>(`/activities/${id}`, data) : api.post<Activity>('/activities', data),
-    { success: (_r, vars) => (vars.id ? 'Activity saved' : 'Activity logged'), failure: "Couldn't save the activity." },
+    {
+      success: (_r, vars) => (vars.id ? 'Activity saved' : 'Activity logged'),
+      failure: "Couldn't save the activity.",
+    },
   );
 }
 
@@ -272,15 +294,23 @@ export function useDeleteActivity() {
 export function useToggleFollowUp() {
   return useChange(
     'activity',
-    ({ id, done }: { id: number; done: boolean }) => api.patch<Activity>(`/activities/${id}`, { follow_up_done: done }),
-    { success: (_r, vars) => (vars.done ? 'Follow-up done' : 'Follow-up reopened'), failure: "Couldn't update the follow-up." },
+    ({ id, done }: { id: number; done: boolean }) =>
+      api.patch<Activity>(`/activities/${id}`, { follow_up_done: done }),
+    {
+      success: (_r, vars) => (vars.done ? 'Follow-up done' : 'Follow-up reopened'),
+      failure: "Couldn't update the follow-up.",
+    },
   );
 }
 
 export function useChangeStage() {
   return useChange(
     'deal',
-    ({ id, stage }: { id: number; stage: Deal['stage'] }) => api.post<Deal>(`/deals/${id}/move`, { stage }),
-    { success: (_r, vars) => `Moved to ${STAGE_LABEL[vars.stage]}`, failure: "Couldn't change the stage." },
+    ({ id, stage }: { id: number; stage: Deal['stage'] }) =>
+      api.post<Deal>(`/deals/${id}/move`, { stage }),
+    {
+      success: (_r, vars) => `Moved to ${STAGE_LABEL[vars.stage]}`,
+      failure: "Couldn't change the stage.",
+    },
   );
 }

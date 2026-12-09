@@ -71,8 +71,12 @@ describe('dates', () => {
 
   it('shows times in local time, relative to today', () => {
     const now = new Date(2026, 11, 5, 15, 0);
-    expect(formatDateTime(new Date(2026, 11, 5, 10, 42).toISOString(), now)).toBe('Today, 10:42 AM');
-    expect(formatDateTime(new Date(2026, 11, 4, 16, 30).toISOString(), now)).toBe('Yesterday, 4:30 PM');
+    expect(formatDateTime(new Date(2026, 11, 5, 10, 42).toISOString(), now)).toBe(
+      'Today, 10:42 AM',
+    );
+    expect(formatDateTime(new Date(2026, 11, 4, 16, 30).toISOString(), now)).toBe(
+      'Yesterday, 4:30 PM',
+    );
     expect(formatDateTime(new Date(2026, 11, 2, 15, 45).toISOString(), now)).toBe('Dec 2, 3:45 PM');
   });
 

@@ -3,7 +3,15 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 
 from ..deps import Conn
-from ..schemas import Contact, ContactCreate, ContactRow, ContactUpdate, DeleteImpact, Page, StatusKey
+from ..schemas import (
+    Contact,
+    ContactCreate,
+    ContactRow,
+    ContactUpdate,
+    DeleteImpact,
+    Page,
+    StatusKey,
+)
 from ..services import contacts as service
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])

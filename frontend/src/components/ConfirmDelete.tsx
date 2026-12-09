@@ -22,16 +22,24 @@ const apiKind: Record<Exclude<RecordKind, 'activity'>, ApiKind> = {
 /** Asks before deleting, and says what will happen to linked records, with
  * real counts (R15). */
 export function ConfirmDelete({ kind, target, onCancel, onConfirm, deleting }: Props) {
-  const impact = useDeleteImpact(kind === 'activity' ? 'deals' : apiKind[kind], kind === 'activity' ? null : (target?.id ?? null));
+  const impact = useDeleteImpact(
+    kind === 'activity' ? 'deals' : apiKind[kind],
+    kind === 'activity' ? null : (target?.id ?? null),
+  );
   const loading = kind !== 'activity' && impact.isPending;
   const sentences = deleteSentences(kind, impact.data);
 
   return (
-    <AlertDialog.Root open={target !== null} onOpenChange={(open) => (!open && !deleting ? onCancel() : undefined)}>
+    <AlertDialog.Root
+      open={target !== null}
+      onOpenChange={(open) => (!open && !deleting ? onCancel() : undefined)}
+    >
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="dialog-overlay" />
         <AlertDialog.Content className="dialog dialog-small">
-          <AlertDialog.Title className="dialog-title">{target ? deleteTitle(target.name) : ''}</AlertDialog.Title>
+          <AlertDialog.Title className="dialog-title">
+            {target ? deleteTitle(target.name) : ''}
+          </AlertDialog.Title>
           <AlertDialog.Description asChild>
             <div className="dialog-body delete-body">
               {loading ? (

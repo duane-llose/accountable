@@ -9,7 +9,14 @@ import { todayIso } from '../../lib/format';
 import { applyMove, isNoOp, neighbours, type Move, type MoveRules } from '../../lib/pipelineMove';
 import { isOpenStage } from '../../lib/stages';
 
-const DEFAULT_PROBABILITY: Record<StageKey, number> = { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 };
+const DEFAULT_PROBABILITY: Record<StageKey, number> = {
+  new: 10,
+  qualified: 25,
+  proposal: 50,
+  negotiation: 75,
+  won: 100,
+  lost: 0,
+};
 
 type Vars = { move: Move; next: Pipeline };
 
@@ -31,7 +38,10 @@ export function usePipelineMove() {
   const mutation = useMutation({
     mutationKey: MOVE_KEY,
     mutationFn: ({ move, next }: Vars) =>
-      api.post<Deal>(`/deals/${move.dealId}/move`, { stage: move.toStage, ...neighbours(next, move.dealId) }),
+      api.post<Deal>(`/deals/${move.dealId}/move`, {
+        stage: move.toStage,
+        ...neighbours(next, move.dealId),
+      }),
     onMutate: async ({ next }: Vars) => {
       await queryClient.cancelQueries({ queryKey: keys.pipeline });
       const previous = queryClient.getQueryData<Pipeline>(keys.pipeline);
@@ -46,7 +56,8 @@ export function usePipelineMove() {
     // An earlier one's refresh could load the board before the server has a
     // later move, and briefly put that card back where it was.
     onSettled: () => {
-      if (queryClient.isMutating({ mutationKey: MOVE_KEY }) === 1) return refresh(queryClient, 'deal');
+      if (queryClient.isMutating({ mutationKey: MOVE_KEY }) === 1)
+        return refresh(queryClient, 'deal');
     },
   });
 

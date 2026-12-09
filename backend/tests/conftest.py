@@ -1,13 +1,13 @@
 """Shared fixtures: a temporary database per test, a fixed clock, a client,
 and small builders for records."""
 
+from collections.abc import Iterator
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import clock
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 TODAY = date(2026, 6, 15)
 
@@ -48,10 +48,12 @@ def db_file(tmp_path):
 
 
 @pytest.fixture
-def client(fixed_clock, db_file, monkeypatch) -> TestClient:
+def client(fixed_clock, db_file, monkeypatch) -> Iterator[TestClient]:
     monkeypatch.delenv("ACCOUNTABLE_TEST", raising=False)
     app = create_app(db_file, seed_new=False)
-    with TestClient(base_url="http://127.0.0.1", app=app, raise_server_exceptions=False) as test_client:
+    with TestClient(
+        base_url="http://127.0.0.1", app=app, raise_server_exceptions=False
+    ) as test_client:
         yield test_client
 
 

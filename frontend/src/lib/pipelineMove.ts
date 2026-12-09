@@ -18,7 +18,10 @@ export type MoveRules = {
   isOpen: (stage: StageKey) => boolean;
 };
 
-export function findCard(board: Pipeline, dealId: number): { stage: StageKey; index: number; card: Deal } | null {
+export function findCard(
+  board: Pipeline,
+  dealId: number,
+): { stage: StageKey; index: number; card: Deal } | null {
   for (const column of board.columns) {
     const index = column.cards.findIndex((c) => c.id === dealId);
     if (index >= 0) return { stage: column.stage, index, card: column.cards[index] };
@@ -69,7 +72,10 @@ export function applyMove(board: Pipeline, move: Move, rules: MoveRules): Pipeli
 
 /** The cards either side of the deal in its column, for `POST /deals/{id}/move`:
  * `after_id` is the card above it, `before_id` the card below. */
-export function neighbours(board: Pipeline, dealId: number): { after_id: number | null; before_id: number | null } {
+export function neighbours(
+  board: Pipeline,
+  dealId: number,
+): { after_id: number | null; before_id: number | null } {
   const at = findCard(board, dealId);
   if (!at) return { after_id: null, before_id: null };
   const cards = board.columns.find((c) => c.stage === at.stage)!.cards;

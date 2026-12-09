@@ -12,14 +12,19 @@ type Props = {
 /** A search field that reports changes about 200 ms after the last key (R5). */
 export function SearchBox({ value, onChange, label, placeholder, delay = 200 }: Props) {
   const [text, setText] = useState(value);
+  const [outsideValue, setOutsideValue] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef(onChange);
-  latest.current = onChange;
+
+  useEffect(() => {
+    latest.current = onChange;
+  }, [onChange]);
 
   // Follow outside changes, such as Back in the browser.
-  useEffect(() => {
+  if (value !== outsideValue) {
+    setOutsideValue(value);
     setText(value);
-  }, [value]);
+  }
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -44,7 +49,12 @@ export function SearchBox({ value, onChange, label, placeholder, delay = 200 }: 
         }}
       />
       {text ? (
-        <button type="button" className="search-box-clear" aria-label="Clear search" onClick={() => change('', true)}>
+        <button
+          type="button"
+          className="search-box-clear"
+          aria-label="Clear search"
+          onClick={() => change('', true)}
+        >
           <X size={14} aria-hidden="true" />
         </button>
       ) : null}

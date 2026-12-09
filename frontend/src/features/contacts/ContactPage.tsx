@@ -11,7 +11,13 @@ import { Timeline } from '../../components/Timeline';
 import { plural } from '../../lib/format';
 import { ActivityForm } from '../activities/ActivityForm';
 import { LogActivityButton } from '../activities/LogActivityButton';
-import { DetailList, LinkedList, RecordHeader, RecordLayout, RecordSkeleton } from '../records/RecordParts';
+import {
+  DetailList,
+  LinkedList,
+  RecordHeader,
+  RecordLayout,
+  RecordSkeleton,
+} from '../records/RecordParts';
 import { ContactForm } from './ContactForm';
 
 const BACK = { to: '/contacts', label: 'Contacts' };
@@ -27,7 +33,15 @@ export function ContactPage() {
   const [activity, setActivity] = useState<TimelineEntry | null>(null);
 
   if (query.isPending) return <RecordSkeleton />;
-  if (query.isError) return <ErrorState error={query.error} what="the contact" back={BACK} onRetry={() => query.refetch()} />;
+  if (query.isError)
+    return (
+      <ErrorState
+        error={query.error}
+        what="the contact"
+        back={BACK}
+        onRetry={() => query.refetch()}
+      />
+    );
 
   const contact = query.data;
   const ref = { id: contact.id, name: contact.name };
@@ -39,7 +53,13 @@ export function ContactPage() {
         title={contact.name}
         facts={[
           contact.job_title,
-          contact.organization ? <Link to={`/organizations/${contact.organization.id}`}>{contact.organization.name}</Link> : 'No organization',
+          contact.organization ? (
+            <Link to={`/organizations/${contact.organization.id}`}>
+              {contact.organization.name}
+            </Link>
+          ) : (
+            'No organization'
+          ),
           <StatusBadge status={contact.status} />,
         ]}
         onEdit={() => setEditing(true)}
@@ -54,13 +74,18 @@ export function ContactPage() {
                   [
                     'Organization',
                     contact.organization ? (
-                      <Link to={`/organizations/${contact.organization.id}`}>{contact.organization.name}</Link>
+                      <Link to={`/organizations/${contact.organization.id}`}>
+                        {contact.organization.name}
+                      </Link>
                     ) : (
                       <span className="muted">No organization</span>
                     ),
                   ],
                   ['Status', <StatusBadge status={contact.status} />],
-                  ['Email', contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null],
+                  [
+                    'Email',
+                    contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null,
+                  ],
                   ['Phone', contact.phone ? <span className="mono">{contact.phone}</span> : null],
                   ['Job title', contact.job_title],
                 ]}
@@ -84,7 +109,12 @@ export function ContactPage() {
         }
         timeline={
           <Panel title="Timeline" actions={<LogActivityButton initial={{ contact: ref }} />}>
-            <Timeline kind="contacts" id={contact.id} onEdit={setActivity} emptyMessage="Nothing logged with this contact yet." />
+            <Timeline
+              kind="contacts"
+              id={contact.id}
+              onEdit={setActivity}
+              emptyMessage="Nothing logged with this contact yet."
+            />
           </Panel>
         }
       />

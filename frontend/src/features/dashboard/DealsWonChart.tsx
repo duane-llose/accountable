@@ -1,5 +1,15 @@
 import { useMemo } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { MonthPoint } from '../../api/types';
 import { ChartPanel } from '../../components/ChartPanel';
 import { count, formatMonth, formatMonthYear } from '../../lib/format';
@@ -34,7 +44,9 @@ export function DealsWonChart({ months }: { months: MonthPoint[] }) {
   const ink = cssVar('--ink', '#073b4c');
   const sunken = cssVar('--sunken', '#eef3f4');
   const axis = { fontSize: 11, fontFamily: 'var(--mono)', fill: muted };
-  const yTicks = niceTicks(Math.max(4, ...rows.map((r) => r.count))).filter((t) => Number.isInteger(t));
+  const yTicks = niceTicks(Math.max(4, ...rows.map((r) => r.count))).filter((t) =>
+    Number.isInteger(t),
+  );
 
   return (
     <ChartPanel
@@ -72,7 +84,11 @@ export function DealsWonChart({ months }: { months: MonthPoint[] }) {
         aria-label={`Deals won by month, last 12 months. ${rows.map((r) => `${formatMonthYear(r.month)}: ${r.count}`).join(', ')}.`}
       >
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} margin={{ top: 24, right: 4, bottom: 0, left: -12 }} barCategoryGap="22%">
+          <BarChart
+            data={rows}
+            margin={{ top: 24, right: 4, bottom: 0, left: -12 }}
+            barCategoryGap="22%"
+          >
             <CartesianGrid vertical={false} stroke={grid} />
             <XAxis
               dataKey="label"
@@ -108,7 +124,14 @@ export function DealsWonChart({ months }: { months: MonthPoint[] }) {
               {rows.map((r) => (
                 <Cell key={r.month} fill={r.partial ? partial : full} />
               ))}
-              <LabelList dataKey="tag" position="top" fill={ink} fontSize={11} fontWeight={600} fontFamily="var(--mono)" />
+              <LabelList
+                dataKey="tag"
+                position="top"
+                fill={ink}
+                fontSize={11}
+                fontWeight={600}
+                fontFamily="var(--mono)"
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

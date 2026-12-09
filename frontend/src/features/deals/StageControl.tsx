@@ -32,7 +32,10 @@ export function StageControl({ deal }: { deal: Deal }) {
             <ToggleGroup.Item
               value={stage.key}
               disabled={change.isPending}
-              className={['stage-step', stage.key === current ? `badge-stage-${stage.key}` : ''].join(' ')}
+              className={[
+                'stage-step',
+                stage.key === current ? `badge-stage-${stage.key}` : '',
+              ].join(' ')}
             >
               {stage.label}
             </ToggleGroup.Item>

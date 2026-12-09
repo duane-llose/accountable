@@ -14,7 +14,7 @@ import {
   type DragStartEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Pipeline, StageKey } from '../../api/types';
 import { findCard } from '../../lib/pipelineMove';
 import { STAGE_LABEL } from '../../lib/stages';
@@ -34,7 +34,9 @@ const STAGE_ORDER: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 
 function cardElements(stage: StageKey, activeId: number): HTMLElement[] {
   const column = document.querySelector(`[data-column="${stage}"]`);
   if (!column) return [];
-  return [...column.querySelectorAll<HTMLElement>('[data-deal-id]')].filter((el) => Number(el.dataset.dealId) !== activeId);
+  return [...column.querySelectorAll<HTMLElement>('[data-deal-id]')].filter(
+    (el) => Number(el.dataset.dealId) !== activeId,
+  );
 }
 
 /** The column under the pointer; outside every column (above or below one,
@@ -57,20 +59,30 @@ const collision: CollisionDetection = (args) => {
   return nearest ? [nearest] : [];
 };
 
-const announcementsFor = (board: () => Pipeline, slot: () => Slot | null): Announcements => {
-  const name = (id: string | number) => (typeof id === 'number' ? (findCard(board(), id)?.card.name ?? 'The deal') : 'The deal');
-  const where = () => {
-    const s = slot();
-    return s ? `${STAGE_LABEL[s.stage]}, place ${s.index + 1}` : 'its place';
-  };
-  return {
-    onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
-    onDragMove: ({ active }) => `${name(active.id)} is over ${where()}.`,
-    onDragOver: ({ active }) => `${name(active.id)} is over ${where()}.`,
-    onDragEnd: ({ active }) => `${name(active.id)} dropped in ${where()}.`,
-    onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled. It's back where it was.`,
-  };
-};
+/** Screen reader messages. They read the refs when dnd-kit announces, which
+ * can be before the render for the same move. */
+function useAnnouncements(
+  boardRef: RefObject<Pipeline>,
+  slotRef: RefObject<Slot | null>,
+  droppedRef: RefObject<Slot | null>,
+): Announcements {
+  return useMemo(() => {
+    const name = (id: string | number) =>
+      typeof id === 'number'
+        ? (findCard(boardRef.current, id)?.card.name ?? 'The deal')
+        : 'The deal';
+    const where = (s: Slot | null) =>
+      s ? `${STAGE_LABEL[s.stage]}, place ${s.index + 1}` : 'its place';
+    return {
+      onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
+      onDragMove: ({ active }) => `${name(active.id)} is over ${where(slotRef.current)}.`,
+      onDragOver: ({ active }) => `${name(active.id)} is over ${where(slotRef.current)}.`,
+      onDragEnd: ({ active }) => `${name(active.id)} dropped in ${where(droppedRef.current)}.`,
+      onDragCancel: ({ active }) =>
+        `Moving ${name(active.id)} was cancelled. It's back where it was.`,
+    };
+  }, [boardRef, slotRef, droppedRef]);
+}
 
 /** The six columns with drag and drop, by pointer or keyboard (R29, R31). */
 export function Board({ board }: { board: Pipeline }) {
@@ -79,8 +91,14 @@ export function Board({ board }: { board: Pipeline }) {
   const [slot, setSlotState] = useState<Slot | null>(null);
   const [addStage, setAddStage] = useState<StageKey | null>(null);
   const slotRef = useRef<Slot | null>(null);
+  // The drop target outlives the drag, for the drop announcement.
+  const droppedRef = useRef<Slot | null>(null);
   const boardRef = useRef(board);
-  boardRef.current = board;
+  const announcements = useAnnouncements(boardRef, slotRef, droppedRef);
+
+  useLayoutEffect(() => {
+    boardRef.current = board;
+  }, [board]);
 
   const setSlot = useCallback((next: Slot | null) => {
     const current = slotRef.current;
@@ -134,8 +152,14 @@ export function Board({ board }: { board: Pipeline }) {
 
   // Stable options, so the sensors (and every card's listeners) stay the same
   // from one render to the next.
-  const keyboardOptions = useMemo(() => ({ coordinateGetter: keyboardCoordinates, keyboardCodes: KEYBOARD_CODES }), [keyboardCoordinates]);
-  const sensors = useSensors(useSensor(PointerSensor, POINTER_OPTIONS), useSensor(KeyboardSensor, keyboardOptions));
+  const keyboardOptions = useMemo(
+    () => ({ coordinateGetter: keyboardCoordinates, keyboardCodes: KEYBOARD_CODES }),
+    [keyboardCoordinates],
+  );
+  const sensors = useSensors(
+    useSensor(PointerSensor, POINTER_OPTIONS),
+    useSensor(KeyboardSensor, keyboardOptions),
+  );
 
   const clear = () => {
     setActiveId(null);
@@ -166,6 +190,7 @@ export function Board({ board }: { board: Pipeline }) {
 
   const onDragEnd = ({ active, over, activatorEvent }: DragEndEvent) => {
     const target = slotRef.current;
+    droppedRef.current = target;
     clear();
     const keyboard = activatorEvent instanceof KeyboardEvent;
     if (!target || (!keyboard && !over)) return;
@@ -185,10 +210,7 @@ export function Board({ board }: { board: Pipeline }) {
         onDragEnd={onDragEnd}
         onDragCancel={clear}
         accessibility={{
-          announcements: announcementsFor(
-            () => boardRef.current,
-            () => slotRef.current,
-          ),
+          announcements,
           screenReaderInstructions: {
             draggable:
               'Press Enter to open the deal. To move it, press Space, use the arrow keys to choose a column and a place, then press Space to drop it or Escape to cancel.',
@@ -207,9 +229,15 @@ export function Board({ board }: { board: Pipeline }) {
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={null}>{active ? <DealCard deal={active} state="overlay" /> : null}</DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {active ? <DealCard deal={active} state="overlay" /> : null}
+        </DragOverlay>
       </DndContext>
-      <DealForm open={addStage !== null} initial={{ stage: addStage ?? 'new' }} onClose={() => setAddStage(null)} />
+      <DealForm
+        open={addStage !== null}
+        initial={{ stage: addStage ?? 'new' }}
+        onClose={() => setAddStage(null)}
+      />
     </>
   );
 }

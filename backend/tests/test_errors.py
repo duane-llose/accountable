@@ -1,8 +1,7 @@
 import logging
 
-from fastapi.testclient import TestClient
-
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 
 def test_unknown_route_is_404_with_detail(client):
@@ -38,9 +37,11 @@ def test_unexpected_error_is_500_with_detail_and_is_logged(fixed_clock, db_file,
     def boom():
         raise RuntimeError("kaboom")
 
-    with TestClient(base_url="http://127.0.0.1", app=app, raise_server_exceptions=False) as client:
-        with caplog.at_level(logging.ERROR, logger="accountable"):
-            response = client.get("/api/boom")
+    with (
+        TestClient(base_url="http://127.0.0.1", app=app, raise_server_exceptions=False) as client,
+        caplog.at_level(logging.ERROR, logger="accountable"),
+    ):
+        response = client.get("/api/boom")
     assert response.status_code == 500
     assert response.json() == {"detail": "Something went wrong."}
     assert any("kaboom" in (r.exc_text or "") or r.exc_info for r in caplog.records)

@@ -33,7 +33,12 @@ const columns: Column<OrganizationRow>[] = [
       </Link>
     ),
   },
-  { id: 'industry', header: 'Industry', sortKey: 'industry', cell: (o) => o.industry ?? <span className="cell-muted">None</span> },
+  {
+    id: 'industry',
+    header: 'Industry',
+    sortKey: 'industry',
+    cell: (o) => o.industry ?? <span className="cell-muted">None</span>,
+  },
   {
     id: 'website',
     header: 'Website',
@@ -45,8 +50,20 @@ const columns: Column<OrganizationRow>[] = [
         </a>
       ) : null,
   },
-  { id: 'contacts', header: 'Contacts', sortKey: 'contacts', align: 'right', cell: (o) => count(o.contact_count) },
-  { id: 'open_deals', header: 'Open deals', sortKey: 'open_deals', align: 'right', cell: (o) => count(o.open_deal_count) },
+  {
+    id: 'contacts',
+    header: 'Contacts',
+    sortKey: 'contacts',
+    align: 'right',
+    cell: (o) => count(o.contact_count),
+  },
+  {
+    id: 'open_deals',
+    header: 'Open deals',
+    sortKey: 'open_deals',
+    align: 'right',
+    cell: (o) => count(o.open_deal_count),
+  },
   {
     id: 'open_pipeline',
     header: 'Open pipeline (USD)',
@@ -58,7 +75,13 @@ const columns: Column<OrganizationRow>[] = [
 
 export function OrganizationsPage() {
   const { state, update, toggleSort } = useUrlState({ sort: 'name' }, SORTS);
-  const list = useOrganizations({ search: state.search, sort: state.sort, order: state.order, page: state.page, page_size: PAGE_SIZE });
+  const list = useOrganizations({
+    search: state.search,
+    sort: state.sort,
+    order: state.order,
+    page: state.page,
+    page_size: PAGE_SIZE,
+  });
   const remove = useDeleteRecord('organizations');
   const [form, setForm] = useState<{ editId?: number } | null>(null);
   const [deleting, setDeleting] = useState<OrganizationRow | null>(null);
@@ -87,7 +110,11 @@ export function OrganizationsPage() {
           <TableSkeleton columns={6} />
         ) : list.isError ? (
           <div className="table-error">
-            <ErrorState error={list.error} what="the organizations" onRetry={() => list.refetch()} />
+            <ErrorState
+              error={list.error}
+              what="the organizations"
+              onRetry={() => list.refetch()}
+            />
           </div>
         ) : list.data.items.length === 0 ? (
           state.search ? (
@@ -115,12 +142,26 @@ export function OrganizationsPage() {
               stale={list.isPlaceholderData}
               actions={(o) => (
                 <>
-                  <IconButton label={`Edit ${o.name}`} icon={Pencil} onClick={() => setForm({ editId: o.id })} />
-                  <IconButton label={`Delete ${o.name}`} icon={Trash2} tone="danger" onClick={() => setDeleting(o)} />
+                  <IconButton
+                    label={`Edit ${o.name}`}
+                    icon={Pencil}
+                    onClick={() => setForm({ editId: o.id })}
+                  />
+                  <IconButton
+                    label={`Delete ${o.name}`}
+                    icon={Trash2}
+                    tone="danger"
+                    onClick={() => setDeleting(o)}
+                  />
                 </>
               )}
             />
-            <Pagination page={state.page} pageSize={PAGE_SIZE} total={list.data.total} onPage={(page) => update({ page })} />
+            <Pagination
+              page={state.page}
+              pageSize={PAGE_SIZE}
+              total={list.data.total}
+              onPage={(page) => update({ page })}
+            />
           </>
         )}
       </section>

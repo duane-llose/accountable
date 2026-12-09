@@ -4,14 +4,13 @@
 import time
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from accountable import clock
 from accountable.db import activities, contacts, deals, organizations
 from accountable.main import create_app
 from accountable.seed import seed
 from conftest import TODAY
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 LIMIT_MS = 300
 
@@ -30,8 +29,10 @@ def large(tmp_path_factory):
 def test_large_data_set_size(large):
     engine = large.app.state.engine
     with engine.connect() as conn:
-        sizes = [conn.execute(select(func.count()).select_from(t)).scalar_one() for t in
-                 (organizations, contacts, deals, activities)]
+        sizes = [
+            conn.execute(select(func.count()).select_from(t)).scalar_one()
+            for t in (organizations, contacts, deals, activities)
+        ]
     assert sizes == [1000, 5000, 2000, 20000]
 
 
@@ -63,7 +64,11 @@ def _busiest_organization(client) -> int:
 def test_answers_within_300_ms(large, path, params):
     if path in ("ORG_TIMELINE", "ORG"):
         org = _busiest_organization(large)
-        path = f"/api/organizations/{org}/timeline" if path == "ORG_TIMELINE" else f"/api/organizations/{org}"
+        path = (
+            f"/api/organizations/{org}/timeline"
+            if path == "ORG_TIMELINE"
+            else f"/api/organizations/{org}"
+        )
     large.get(path, params=params)  # warm up
     timings = []
     for _ in range(3):

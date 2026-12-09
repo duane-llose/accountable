@@ -30,15 +30,31 @@ function activity(id: number, fields: Partial<TimelineEntry> = {}): TimelineEntr
   };
 }
 
-function stageChange(id: number, from: TimelineEntry['from_stage'], to: TimelineEntry['to_stage']): TimelineEntry {
-  return { ...activity(id), kind: 'stage_change', type: null, description: null, contact: null, from_stage: from, to_stage: to };
+function stageChange(
+  id: number,
+  from: TimelineEntry['from_stage'],
+  to: TimelineEntry['to_stage'],
+): TimelineEntry {
+  return {
+    ...activity(id),
+    kind: 'stage_change',
+    type: null,
+    description: null,
+    contact: null,
+    from_stage: from,
+    to_stage: to,
+  };
 }
 
 describe('Timeline', () => {
   it('shows activities and stage changes', async () => {
     mockApi({
       'GET /deals/7/timeline': {
-        items: [activity(1, { description: 'Pricing call' }), stageChange(2, 'proposal', 'negotiation'), stageChange(3, null, 'new')],
+        items: [
+          activity(1, { description: 'Pricing call' }),
+          stageChange(2, 'proposal', 'negotiation'),
+          stageChange(3, null, 'new'),
+        ],
         next_cursor: null,
       },
     });
@@ -51,7 +67,10 @@ describe('Timeline', () => {
   it('shows the linked record only when it is not the current page', async () => {
     mockApi({ 'GET /deals/7/timeline': { items: [activity(1)], next_cursor: null } });
     renderWithProviders(<Timeline kind="deals" id={7} />);
-    expect(await screen.findByRole('link', { name: 'Nadia Kerr' })).toHaveAttribute('href', '/contacts/3');
+    expect(await screen.findByRole('link', { name: 'Nadia Kerr' })).toHaveAttribute(
+      'href',
+      '/contacts/3',
+    );
     expect(screen.queryByRole('link', { name: 'Fleet tracking' })).toBeNull();
   });
 
@@ -75,11 +94,16 @@ describe('Timeline', () => {
 
   it('the checkbox marks the follow-up done', async () => {
     const { calls } = mockApi({
-      'GET /deals/7/timeline': { items: [activity(5, { follow_up_date: '2026-06-20' })], next_cursor: null },
+      'GET /deals/7/timeline': {
+        items: [activity(5, { follow_up_date: '2026-06-20' })],
+        next_cursor: null,
+      },
       'PATCH /activities/5': activity(5, { follow_up_date: '2026-06-20', follow_up_done: true }),
     });
     renderWithProviders(<Timeline kind="deals" id={7} />);
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Mark follow-up on Jun 20 done/ }));
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: /Mark follow-up on Jun 20 done/ }),
+    );
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     const patch = calls.find((c) => c.method === 'PATCH')!;
     expect(patch.url.pathname).toBe('/api/activities/5');

@@ -20,13 +20,25 @@ export function Pagination({ page, pageSize, total, onPage }: Props) {
         {count(first)}–{count(last)} of {count(total)}
       </span>
       <div className="pagination-buttons">
-        <button type="button" className="icon-btn" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Previous page"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+        >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
         <span className="mono muted">
           Page {count(page)} of {count(pages)}
         </span>
-        <button type="button" className="icon-btn" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Next page"
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+        >
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>

@@ -9,14 +9,16 @@ export function Tiles({ tiles }: { tiles: TilesData }) {
   return (
     <>
       <Tile label="Open pipeline" figure={moneyShort(tiles.open_pipeline.value_cents)}>
-        <b className="mono">{count(tiles.open_pipeline.count)}</b> open {tiles.open_pipeline.count === 1 ? 'deal' : 'deals'}
+        <b className="mono">{count(tiles.open_pipeline.count)}</b> open{' '}
+        {tiles.open_pipeline.count === 1 ? 'deal' : 'deals'}
       </Tile>
       <Tile label="Expected revenue" figure={moneyShort(tiles.expected_cents)}>
         Value times probability of close
       </Tile>
       <Tile label="Won this month" figure={moneyShort(won.value_cents)}>
         <b className="mono">{count(won.count)}</b> {won.count === 1 ? 'deal' : 'deals'} so far ·{' '}
-        {formatMonthName(parseDate(`${won.last_month}-01`))} <b className="mono">{moneyShort(won.last_month_value_cents)}</b>
+        {formatMonthName(parseDate(`${won.last_month}-01`))}{' '}
+        <b className="mono">{moneyShort(won.last_month_value_cents)}</b>
       </Tile>
       <Tile
         label="Follow-ups due"
@@ -26,14 +28,22 @@ export function Tiles({ tiles }: { tiles: TilesData }) {
           </span>
         }
       >
-        <b className="mono">{count(followUps.today)}</b> due today · <b className="mono">{count(followUps.upcoming)}</b> in the next 7
-        days
+        <b className="mono">{count(followUps.today)}</b> due today ·{' '}
+        <b className="mono">{count(followUps.upcoming)}</b> in the next 7 days
       </Tile>
     </>
   );
 }
 
-function Tile({ label, figure, children }: { label: string; figure: ReactNode; children: ReactNode }) {
+function Tile({
+  label,
+  figure,
+  children,
+}: {
+  label: string;
+  figure: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="panel tile" aria-label={label}>
       <h2 className="tile-label">{label}</h2>

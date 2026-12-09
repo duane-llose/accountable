@@ -12,7 +12,11 @@ export function makeContactPicker(organizationId: number | null | undefined) {
   return function useContactPicker(q: string, open: boolean) {
     const query = useContactOptions(q, organizationId, open);
     return {
-      data: query.data?.map((c) => ({ id: c.id, name: c.name, detail: c.organization?.name ?? 'No organization' })),
+      data: query.data?.map((c) => ({
+        id: c.id,
+        name: c.name,
+        detail: c.organization?.name ?? 'No organization',
+      })),
       isFetching: query.isFetching,
     };
   };

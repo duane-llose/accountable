@@ -15,7 +15,12 @@ def test_organization_required(client):
 def test_organization_must_exist(client):
     response = client.post(
         "/api/deals",
-        json={"name": "D", "organization_id": 99, "value_cents": 100, "close_date": TODAY.isoformat()},
+        json={
+            "name": "D",
+            "organization_id": 99,
+            "value_cents": 100,
+            "close_date": TODAY.isoformat(),
+        },
     )
     assert response.status_code == 422
     assert "organization_id" in response.json()["errors"]
@@ -26,7 +31,12 @@ def test_value_whole_dollars_zero_or_more(client, make, value):
     org = make.org()
     response = client.post(
         "/api/deals",
-        json={"name": "D", "organization_id": org["id"], "value_cents": value, "close_date": TODAY.isoformat()},
+        json={
+            "name": "D",
+            "organization_id": org["id"],
+            "value_cents": value,
+            "close_date": TODAY.isoformat(),
+        },
     )
     assert response.status_code == 422
     assert "value_cents" in response.json()["errors"]
@@ -67,13 +77,14 @@ def test_new_deal_takes_stage_probability_unless_given(make):
 
 
 def test_creation_adds_created_at_stage_change(client, make, engine):
-    from sqlalchemy import select
-
     from accountable.db import stage_changes
+    from sqlalchemy import select
 
     deal = make.deal(stage="qualified")
     with engine.connect() as conn:
-        rows = conn.execute(select(stage_changes).where(stage_changes.c.deal_id == deal["id"])).all()
+        rows = conn.execute(
+            select(stage_changes).where(stage_changes.c.deal_id == deal["id"])
+        ).all()
     assert [(r.from_stage, r.to_stage) for r in rows] == [(None, "qualified")]
 
 
@@ -124,19 +135,38 @@ def test_default_sort_by_close_date(client, make):
 
 
 @pytest.mark.parametrize(
-    "sort", ["name", "organization", "contact", "stage", "value", "probability", "expected", "close_date"]
+    "sort",
+    ["name", "organization", "contact", "stage", "value", "probability", "expected", "close_date"],
 )
 def test_sort_both_ways(client, make, sort):
     a = make.org(name="Alpha")
     b = make.org(name="Bravo")
     x = make.contact(first_name="X", last_name="Able")
     y = make.contact(first_name="Y", last_name="Baker")
-    make.deal(a["id"], name="One", contact_id=y["id"], stage="proposal", value_cents=300_000,
-              close_date=(TODAY + timedelta(days=3)).isoformat())
-    make.deal(b["id"], name="Two", contact_id=x["id"], stage="new", value_cents=1_000_000,
-              close_date=(TODAY + timedelta(days=1)).isoformat())
-    make.deal(a["id"], name="Three", contact_id=x["id"], stage="won", value_cents=200_000,
-              close_date=(TODAY + timedelta(days=2)).isoformat())
+    make.deal(
+        a["id"],
+        name="One",
+        contact_id=y["id"],
+        stage="proposal",
+        value_cents=300_000,
+        close_date=(TODAY + timedelta(days=3)).isoformat(),
+    )
+    make.deal(
+        b["id"],
+        name="Two",
+        contact_id=x["id"],
+        stage="new",
+        value_cents=1_000_000,
+        close_date=(TODAY + timedelta(days=1)).isoformat(),
+    )
+    make.deal(
+        a["id"],
+        name="Three",
+        contact_id=x["id"],
+        stage="won",
+        value_cents=200_000,
+        close_date=(TODAY + timedelta(days=2)).isoformat(),
+    )
     asc = _names(client, sort=sort, order="asc")
     desc = _names(client, sort=sort, order="desc")
     assert len(asc) == 3
@@ -156,7 +186,9 @@ def test_late_flag(client, make):
     today_deal = make.deal(org["id"], stage="proposal", close_date=TODAY.isoformat())
     assert late["late"] is True
     assert today_deal["late"] is False
-    won = client.patch(f"/api/deals/{late['id']}", json={"stage": "won", "close_date": yesterday}).json()
+    won = client.patch(
+        f"/api/deals/{late['id']}", json={"stage": "won", "close_date": yesterday}
+    ).json()
     assert won["late"] is False
 
 
@@ -172,8 +204,13 @@ def test_contact_must_exist(client, make):
     org = make.org()
     response = client.post(
         "/api/deals",
-        json={"name": "D", "organization_id": org["id"], "contact_id": 99, "value_cents": 100,
-              "close_date": TODAY.isoformat()},
+        json={
+            "name": "D",
+            "organization_id": org["id"],
+            "contact_id": 99,
+            "value_cents": 100,
+            "close_date": TODAY.isoformat(),
+        },
     )
     assert response.status_code == 422
     assert "contact_id" in response.json()["errors"]
@@ -181,6 +218,8 @@ def test_contact_must_exist(client, make):
 
 def test_update_cannot_clear_required_fields(client, make):
     deal = make.deal()
-    response = client.patch(f"/api/deals/{deal['id']}", json={"organization_id": None, "name": None})
+    response = client.patch(
+        f"/api/deals/{deal['id']}", json={"organization_id": None, "name": None}
+    )
     assert response.status_code == 422
     assert set(response.json()["errors"]) == {"organization_id", "name"}

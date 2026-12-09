@@ -19,7 +19,9 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       type={type}
       aria-label={label}
       data-tip={label}
-      className={['icon-btn', tone === 'danger' ? 'icon-btn-danger' : '', className].filter(Boolean).join(' ')}
+      className={['icon-btn', tone === 'danger' ? 'icon-btn-danger' : '', className]
+        .filter(Boolean)
+        .join(' ')}
       {...rest}
     >
       <Icon size={16} strokeWidth={1.75} aria-hidden="true" />

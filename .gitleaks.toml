@@ -1,0 +1,17 @@
+# The default rules, minus files git ignores: the local .env holds real keys
+# by design, and dependencies and build output aren't this repo's code.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''(^|/)(dist|coverage|htmlcov|test-results|playwright-report|blob-report)/''',
+  '''(^|/)\.(pytest_cache|ruff_cache|mypy_cache|playwright-mcp)/''',
+  '''(^|/)data/''',
+  '''\.(db|db-wal|db-shm|sqlite3?)$''',
+]

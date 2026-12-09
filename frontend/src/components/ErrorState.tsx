@@ -31,7 +31,9 @@ export function ErrorState({ error, what = 'this page', back, onRetry }: Props) 
   return (
     <div className="error-state panel" role="alert">
       <h2 className="panel-title">Couldn&apos;t load {what}.</h2>
-      <p className="muted">{network ? (error as ApiError).message : 'Something went wrong. Try again.'}</p>
+      <p className="muted">
+        {network ? (error as ApiError).message : 'Something went wrong. Try again.'}
+      </p>
       {onRetry ? (
         <Button icon={RotateCw} onClick={onRetry}>
           Retry

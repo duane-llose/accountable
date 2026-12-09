@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useId } from 'react';
+import { useEffect, useEffectEvent, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useSaveActivity } from '../../api/hooks';
@@ -19,7 +19,11 @@ const schema = z
     type: z.enum(['note', 'call', 'email']),
     contact: ref.nullable(),
     deal: ref.nullable(),
-    description: z.string().trim().min(1, 'Enter a description.').max(5000, 'Keep it under 5,000 characters.'),
+    description: z
+      .string()
+      .trim()
+      .min(1, 'Enter a description.')
+      .max(5000, 'Keep it under 5,000 characters.'),
     occurred_at: z.string().min(1, 'Choose when it happened.'),
     follow_up_date: z.string(),
   })
@@ -66,12 +70,14 @@ export function ActivityForm({ open, entry, initial, onClose }: Props) {
     defaultValues: toValues(),
   });
 
+  // An Effect Event, so `initial` is read when the form opens: a new object
+  // for it on a later render mustn't wipe what's been typed.
+  const resetForm = useEffectEvent(() => reset(toValues()));
+  const entryId = entry?.id;
+
   useEffect(() => {
-    if (open) reset(toValues());
-    // `initial` is read when the form opens; a new object for it on a later
-    // render mustn't wipe what's been typed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, entry?.id, reset]);
+    if (open) resetForm();
+  }, [open, entryId]);
 
   const submit = handleSubmit((values) => {
     const occurredUnchanged = !formState.dirtyFields.occurred_at;
@@ -133,7 +139,9 @@ export function ActivityForm({ open, entry, initial, onClose }: Props) {
                     invalid={props['aria-invalid']}
                     describedBy={props['aria-describedby']}
                     value={field.value}
-                    onChange={(option) => field.onChange(option ? { id: option.id, name: option.name } : null)}
+                    onChange={(option) =>
+                      field.onChange(option ? { id: option.id, name: option.name } : null)
+                    }
                     useOptions={useAnyContact}
                     placeholder="Choose a contact"
                     noneLabel="No contact"
@@ -153,7 +161,9 @@ export function ActivityForm({ open, entry, initial, onClose }: Props) {
                     invalid={props['aria-invalid']}
                     describedBy={props['aria-describedby']}
                     value={field.value}
-                    onChange={(option) => field.onChange(option ? { id: option.id, name: option.name } : null)}
+                    onChange={(option) =>
+                      field.onChange(option ? { id: option.id, name: option.name } : null)
+                    }
                     useOptions={useDealPicker}
                     placeholder="Choose a deal"
                     noneLabel="No deal"

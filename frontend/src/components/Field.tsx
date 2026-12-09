@@ -8,7 +8,11 @@ type Props = {
   error?: FieldError | { message?: string };
   hint?: string;
   /** Renders the control with the ids it needs for its label and error. */
-  children: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) => ReactNode;
+  children: (props: {
+    id: string;
+    'aria-invalid'?: boolean;
+    'aria-describedby'?: string;
+  }) => ReactNode;
 };
 
 /** A labelled form field with its error under it (R11). */
@@ -16,7 +20,8 @@ export function Field({ label, required, error, hint, children }: Props) {
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
-  const describedBy = [error?.message ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [error?.message ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined;
   return (
     <div className="field">
       <label className="field-label" htmlFor={id}>
@@ -28,7 +33,11 @@ export function Field({ label, required, error, hint, children }: Props) {
         ) : null}
         {required ? <span className="sr-only"> (required)</span> : null}
       </label>
-      {children({ id, 'aria-invalid': error?.message ? true : undefined, 'aria-describedby': describedBy })}
+      {children({
+        id,
+        'aria-invalid': error?.message ? true : undefined,
+        'aria-describedby': describedBy,
+      })}
       {hint && !error?.message ? (
         <span className="field-hint" id={hintId}>
           {hint}

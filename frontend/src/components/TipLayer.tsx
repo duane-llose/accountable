@@ -33,7 +33,12 @@ export function TipLayer({ delay = 300 }: { delay?: number }) {
       const r = el.getBoundingClientRect();
       const below = r.top < 40;
       showing = true;
-      setTip({ text: el.dataset.tip ?? '', x: r.left + r.width / 2, y: below ? r.bottom + GAP : r.top - GAP, below });
+      setTip({
+        text: el.dataset.tip ?? '',
+        x: r.left + r.width / 2,
+        y: below ? r.bottom + GAP : r.top - GAP,
+        below,
+      });
     };
     const show = (el: HTMLElement, wait: number) => {
       window.clearTimeout(timer);

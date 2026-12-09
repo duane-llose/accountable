@@ -63,10 +63,14 @@ def list_organizations(
     page_size: int = 50,
 ) -> Page[OrganizationRow]:
     query = _select()
-    where = search_filter(search, organizations.c.name, organizations.c.website, organizations.c.industry)
+    where = search_filter(
+        search, organizations.c.name, organizations.c.website, organizations.c.industry
+    )
     if where is not None:
         query = query.where(where)
-    count_query = count_of(select(organizations.c.id).where(where) if where is not None else select(organizations.c.id))
+    count_query = count_of(
+        select(organizations.c.id).where(where) if where is not None else select(organizations.c.id)
+    )
     query = query.order_by(*order_by(sort, order, SORTS, organizations.c.id))
     rows, total = paged(conn, query, count_query, page, page_size)
     return Page[OrganizationRow](
@@ -109,12 +113,14 @@ def get(conn: Connection, organization_id: int) -> Organization:
 
 def create(conn: Connection, data: OrganizationCreate) -> Organization:
     organization_id = conn.execute(
-        insert(organizations).values(**data.model_dump())
-    ).inserted_primary_key[0]
+        insert(organizations).values(**data.model_dump()).returning(organizations.c.id)
+    ).scalar_one()
     return get(conn, organization_id)
 
 
-def update_organization(conn: Connection, organization_id: int, data: OrganizationUpdate) -> Organization:
+def update_organization(
+    conn: Connection, organization_id: int, data: OrganizationUpdate
+) -> Organization:
     _row(conn, organization_id)
     fields = data.model_dump(exclude_unset=True)
     required(fields, "name")

@@ -24,18 +24,36 @@ function setup(initial = '/contacts') {
 describe('useUrlState', () => {
   it('uses the defaults with an empty query string', () => {
     const { result } = setup();
-    expect(result.current.state).toEqual({ search: '', sort: 'name', order: 'asc', page: 1, filter: '' });
+    expect(result.current.state).toEqual({
+      search: '',
+      sort: 'name',
+      order: 'asc',
+      page: 1,
+      filter: '',
+    });
     expect(result.current.location.search).toBe('');
   });
 
   it('reads search, sort, filter and page from the query string', () => {
     const { result } = setup('/contacts?search=kerr&sort=status&order=desc&page=3&status=lead');
-    expect(result.current.state).toEqual({ search: 'kerr', sort: 'status', order: 'desc', page: 3, filter: 'lead' });
+    expect(result.current.state).toEqual({
+      search: 'kerr',
+      sort: 'status',
+      order: 'desc',
+      page: 3,
+      filter: 'lead',
+    });
   });
 
   it('ignores values that are not allowed', () => {
     const { result } = setup('/contacts?sort=evil&order=up&page=-2&status=vip');
-    expect(result.current.state).toEqual({ search: '', sort: 'name', order: 'asc', page: 1, filter: '' });
+    expect(result.current.state).toEqual({
+      search: '',
+      sort: 'name',
+      order: 'asc',
+      page: 1,
+      filter: '',
+    });
   });
 
   it('writes changes back, leaving defaults out', () => {

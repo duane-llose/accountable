@@ -35,6 +35,7 @@ export function EntityPicker({
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  const [activeFor, setActiveFor] = useState({ q, open });
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -46,10 +47,16 @@ export function EntityPicker({
   const { data = [], isFetching } = useOptions(q, open);
   const options: (PickerOption | null)[] = noneLabel ? [null, ...data] : data;
 
-  useEffect(() => setActive(0), [q, open]);
+  // A new search, or opening again, starts at the first option.
+  if (activeFor.q !== q || activeFor.open !== open) {
+    setActiveFor({ q, open });
+    setActive(0);
+  }
 
   useEffect(() => {
-    listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
+    listRef.current
+      ?.querySelector(`[data-index="${active}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
   function choose(option: PickerOption | null) {
@@ -82,7 +89,6 @@ export function EntityPicker({
           <div className="picker-search">
             <Search size={14} aria-hidden="true" />
             <input
-              autoFocus
               aria-label="Search"
               aria-controls={listId}
               aria-activedescendant={options.length ? `${listId}-${active}` : undefined}
@@ -103,7 +109,13 @@ export function EntityPicker({
               }}
             />
           </div>
-          <ul className="picker-list" role="listbox" id={listId} ref={listRef} aria-busy={isFetching}>
+          <ul
+            className="picker-list"
+            role="listbox"
+            id={listId}
+            ref={listRef}
+            aria-busy={isFetching}
+          >
             {options.map((option, index) => {
               const selected = option ? value?.id === option.id : value === null;
               return (
@@ -113,14 +125,24 @@ export function EntityPicker({
                   data-index={index}
                   role="option"
                   aria-selected={selected}
-                  className={['picker-option', index === active ? 'is-active' : '', option ? '' : 'is-none'].join(' ')}
+                  className={[
+                    'picker-option',
+                    index === active ? 'is-active' : '',
+                    option ? '' : 'is-none',
+                  ].join(' ')}
                   onMouseEnter={() => setActive(index)}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => choose(option)}
+                  // On mouse down, so focus stays in the search box; the keys
+                  // are handled there too, through aria-activedescendant.
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    choose(option);
+                  }}
                 >
                   <span className="picker-option-text">
                     <span>{option ? option.name : noneLabel}</span>
-                    {option?.detail ? <span className="picker-option-detail">{option.detail}</span> : null}
+                    {option?.detail ? (
+                      <span className="picker-option-detail">{option.detail}</span>
+                    ) : null}
                   </span>
                   {selected ? <Check size={14} aria-hidden="true" /> : null}
                 </li>

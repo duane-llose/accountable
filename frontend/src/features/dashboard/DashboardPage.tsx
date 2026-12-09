@@ -52,7 +52,11 @@ export function DashboardPage() {
           </div>
         </div>
       ) : dashboard.isError ? (
-        <ErrorState error={dashboard.error} what="the dashboard" onRetry={() => dashboard.refetch()} />
+        <ErrorState
+          error={dashboard.error}
+          what="the dashboard"
+          onRetry={() => dashboard.refetch()}
+        />
       ) : (
         <div className="dash-grid">
           <Tiles tiles={dashboard.data.tiles} />

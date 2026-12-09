@@ -14,11 +14,15 @@ def organization_options(conn: Connection, q: str | None) -> list[Ref]:
     where = search_filter(q, organizations.c.name)
     if where is not None:
         query = query.where(where)
-    rows = conn.execute(query.order_by(organizations.c.name, organizations.c.id).limit(LIMIT)).mappings()
+    rows = conn.execute(
+        query.order_by(organizations.c.name, organizations.c.id).limit(LIMIT)
+    ).mappings()
     return [Ref.model_validate(dict(r)) for r in rows]
 
 
-def contact_options(conn: Connection, q: str | None, organization_id: int | None) -> list[ContactOption]:
+def contact_options(
+    conn: Connection, q: str | None, organization_id: int | None
+) -> list[ContactOption]:
     """With `organization_id`, the contacts at that organization plus those
     with no organization (concern 10)."""
     query = select(
@@ -26,7 +30,9 @@ def contact_options(conn: Connection, q: str | None, organization_id: int | None
         (contacts.c.first_name + literal(" ") + contacts.c.last_name).label("name"),
         contacts.c.organization_id,
         organizations.c.name.label("organization_name"),
-    ).select_from(contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id))
+    ).select_from(
+        contacts.outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
+    )
     where = search_filter(q, contacts.c.first_name, contacts.c.last_name, organizations.c.name)
     if where is not None:
         query = query.where(where)

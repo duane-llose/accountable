@@ -29,7 +29,10 @@ export function DealPage() {
   const [activity, setActivity] = useState<TimelineEntry | null>(null);
 
   if (query.isPending) return <RecordSkeleton />;
-  if (query.isError) return <ErrorState error={query.error} what="the deal" back={BACK} onRetry={() => query.refetch()} />;
+  if (query.isError)
+    return (
+      <ErrorState error={query.error} what="the deal" back={BACK} onRetry={() => query.refetch()} />
+    );
 
   const deal = query.data;
   const ref = { id: deal.id, name: deal.name };
@@ -55,7 +58,12 @@ export function DealPage() {
           <Panel title="Details">
             <DetailList
               items={[
-                ['Organization', <Link to={`/organizations/${deal.organization.id}`}>{deal.organization.name}</Link>],
+                [
+                  'Organization',
+                  <Link to={`/organizations/${deal.organization.id}`}>
+                    {deal.organization.name}
+                  </Link>,
+                ],
                 [
                   'Main contact',
                   deal.contact ? (
@@ -78,7 +86,12 @@ export function DealPage() {
             title="Timeline"
             actions={<LogActivityButton initial={{ deal: ref, contact: deal.contact }} />}
           >
-            <Timeline kind="deals" id={deal.id} onEdit={setActivity} emptyMessage="Nothing logged on this deal yet." />
+            <Timeline
+              kind="deals"
+              id={deal.id}
+              onEdit={setActivity}
+              emptyMessage="Nothing logged on this deal yet."
+            />
           </Panel>
         }
       />

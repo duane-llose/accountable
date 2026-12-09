@@ -20,8 +20,17 @@ type Props = {
 /** One stage of the board, with its totals, cards and Add deal (R26, R30, R32).
  * Memoized, with the cards: while dragging, only the columns whose drop place
  * changes are drawn again. */
-export const Column = memo(function Column({ column, closedWindowDays, activeId, dropIndex, onAdd }: Props) {
-  const { setNodeRef, isOver } = useDroppable({ id: `column:${column.stage}`, data: { stage: column.stage } });
+export const Column = memo(function Column({
+  column,
+  closedWindowDays,
+  activeId,
+  dropIndex,
+  onAdd,
+}: Props) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `column:${column.stage}`,
+    data: { stage: column.stage },
+  });
   const { totals } = column;
 
   // The drop line is drawn by the card below it (or above it, at the end of
@@ -29,7 +38,10 @@ export const Column = memo(function Column({ column, closedWindowDays, activeId,
   // dragging makes dnd-kit measure again and redraw every card on the board.
   const others = column.cards.filter((deal) => deal.id !== activeId);
   const lineBefore = dropIndex !== null && dropIndex < others.length ? others[dropIndex].id : null;
-  const lineAfter = dropIndex !== null && dropIndex >= others.length && others.length ? others[others.length - 1].id : null;
+  const lineAfter =
+    dropIndex !== null && dropIndex >= others.length && others.length
+      ? others[others.length - 1].id
+      : null;
   const emptyLine = dropIndex !== null && others.length === 0;
 
   return (
@@ -66,7 +78,12 @@ export const Column = memo(function Column({ column, closedWindowDays, activeId,
           </div>
         )}
       </header>
-      <div ref={setNodeRef} className="board-column-cards" data-column={column.stage} data-drop={emptyLine ? 'start' : undefined}>
+      <div
+        ref={setNodeRef}
+        className="board-column-cards"
+        data-column={column.stage}
+        data-drop={emptyLine ? 'start' : undefined}
+      >
         {column.cards.map((deal) => (
           <DraggableCard
             key={deal.id}

@@ -1,14 +1,14 @@
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
+from itertools import pairwise
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from accountable import clock, rules
 from accountable.db import activities, contacts, deals, organizations, stage_changes
 from accountable.main import create_app
 from accountable.seed import seed
 from conftest import TODAY
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 FIXED_NOW = datetime.combine(TODAY, datetime.min.time()) + timedelta(hours=16)
 
@@ -31,9 +31,13 @@ def _scalar(engine, query):
 
 
 def test_same_output_twice(seeded):
-    first = {t.name: _all(seeded, t) for t in (organizations, contacts, deals, stage_changes, activities)}
+    first = {
+        t.name: _all(seeded, t) for t in (organizations, contacts, deals, stage_changes, activities)
+    }
     seed(seeded)
-    second = {t.name: _all(seeded, t) for t in (organizations, contacts, deals, stage_changes, activities)}
+    second = {
+        t.name: _all(seeded, t) for t in (organizations, contacts, deals, stage_changes, activities)
+    }
     assert first == second
 
 
@@ -46,7 +50,11 @@ def test_sizes_and_mix(seeded):
     assert all(o["website"].endswith(".example") for o in orgs)
     assert len(people) == 120
     statuses = [p["status"] for p in people]
-    assert (statuses.count("lead"), statuses.count("qualified"), statuses.count("customer")) == (48, 30, 42)
+    assert (statuses.count("lead"), statuses.count("qualified"), statuses.count("customer")) == (
+        48,
+        30,
+        42,
+    )
     without = [p for p in people if p["organization_id"] is None]
     assert 1 <= len(without) <= 10
     titles = [p["job_title"] for p in people]
@@ -76,7 +84,11 @@ def test_won_and_lost_in_each_of_the_last_twelve_months(seeded):
         index = TODAY.year * 12 + TODAY.month - 1 - back
         month = (index // 12, index % 12 + 1)
         for stage in ("won", "lost"):
-            hits = [d for d in rows if d["stage"] == stage and (d["close_date"].year, d["close_date"].month) == month]
+            hits = [
+                d
+                for d in rows
+                if d["stage"] == stage and (d["close_date"].year, d["close_date"].month) == month
+            ]
             assert hits, f"no {stage} deal in {month}"
     assert all(d["close_date"] <= TODAY for d in rows if d["stage"] in ("won", "lost"))
 
@@ -93,7 +105,7 @@ def test_every_history_ends_at_the_current_stage(seeded):
         assert history[0]["from_stage"] is None
         assert history[0]["to_stage"] == "new"
         assert history[-1]["to_stage"] == rows[deal_id]["stage"]
-        for before, after in zip(history, history[1:]):
+        for before, after in pairwise(history):
             assert after["from_stage"] == before["to_stage"]
         assert all(c["changed_at"] <= FIXED_NOW for c in history)
 

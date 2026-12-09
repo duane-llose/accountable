@@ -7,7 +7,15 @@ type Props = HTMLAttributes<HTMLElement> & {
   as?: 'section' | 'div';
 };
 
-export function Panel({ title, note, actions, as: Tag = 'section', className, children, ...rest }: Props) {
+export function Panel({
+  title,
+  note,
+  actions,
+  as: Tag = 'section',
+  className,
+  children,
+  ...rest
+}: Props) {
   return (
     <Tag className={['panel', className].filter(Boolean).join(' ')} {...rest}>
       {title || note || actions ? (

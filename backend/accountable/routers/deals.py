@@ -8,7 +8,9 @@ from ..services import deals as service
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
-Sort = Literal["name", "organization", "contact", "stage", "value", "probability", "expected", "close_date"]
+Sort = Literal[
+    "name", "organization", "contact", "stage", "value", "probability", "expected", "close_date"
+]
 
 
 @router.get("", response_model=Page[Deal])

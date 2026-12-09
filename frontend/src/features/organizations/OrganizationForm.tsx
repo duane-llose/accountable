@@ -88,10 +88,23 @@ export function OrganizationForm({ open, editId, onClose, onSaved }: Props) {
           </Field>
           <div className="form-row">
             <Field label="Website" error={formState.errors.website}>
-              {(props) => <input {...props} {...register('website')} placeholder="example.com" autoComplete="off" />}
+              {(props) => (
+                <input
+                  {...props}
+                  {...register('website')}
+                  placeholder="example.com"
+                  autoComplete="off"
+                />
+              )}
             </Field>
-            <Field label="Industry" error={formState.errors.industry} hint="Pick from the list or type a new one">
-              {(props) => <input {...props} {...register('industry')} list={listId} autoComplete="off" />}
+            <Field
+              label="Industry"
+              error={formState.errors.industry}
+              hint="Pick from the list or type a new one"
+            >
+              {(props) => (
+                <input {...props} {...register('industry')} list={listId} autoComplete="off" />
+              )}
             </Field>
             <datalist id={listId}>
               {meta.data?.industries.map((industry) => (

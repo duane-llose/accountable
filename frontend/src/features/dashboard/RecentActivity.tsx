@@ -15,7 +15,10 @@ function ActivityTitle({ entry }: { entry: TimelineEntry }) {
   if (entry.contact) {
     return (
       <>
-        {LEAD[type]} <Link className="ra-who" to={`/contacts/${entry.contact.id}`}>{entry.contact.name}</Link>
+        {LEAD[type]}{' '}
+        <Link className="ra-who" to={`/contacts/${entry.contact.id}`}>
+          {entry.contact.name}
+        </Link>
         {entry.deal ? (
           <>
             <span className="ra-sep"> · </span>
@@ -28,7 +31,10 @@ function ActivityTitle({ entry }: { entry: TimelineEntry }) {
   if (entry.deal) {
     return (
       <>
-        {LEAD[type]} <Link className="ra-who" to={`/deals/${entry.deal.id}`}>{entry.deal.name}</Link>
+        {LEAD[type]}{' '}
+        <Link className="ra-who" to={`/deals/${entry.deal.id}`}>
+          {entry.deal.name}
+        </Link>
       </>
     );
   }
@@ -48,7 +54,10 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
             const Icon = stage ? ArrowRight : ACTIVITY_ICON[entry.type!];
             const firstLine = entry.description?.split('\n')[0];
             return (
-              <li key={`${entry.kind}-${entry.id}`} className={['ra-row', stage ? 'is-stage' : ''].join(' ')}>
+              <li
+                key={`${entry.kind}-${entry.id}`}
+                className={['ra-row', stage ? 'is-stage' : ''].join(' ')}
+              >
                 <span className="ra-icon" aria-hidden="true">
                   <Icon size={14} />
                 </span>

@@ -8,12 +8,16 @@ from ..services import timeline as service
 
 router = APIRouter(tags=["timelines"])
 
-Before = Annotated[str | None, Query(description="The cursor from the previous page's next_cursor.")]
+Before = Annotated[
+    str | None, Query(description="The cursor from the previous page's next_cursor.")
+]
 Limit = Annotated[int, Query(ge=1, le=100)]
 
 
 @router.get("/organizations/{organization_id}/timeline", response_model=TimelinePage)
-def organization_timeline(conn: Conn, organization_id: int, before: Before = None, limit: Limit = 30):
+def organization_timeline(
+    conn: Conn, organization_id: int, before: Before = None, limit: Limit = 30
+):
     return service.for_organization(conn, organization_id, before, limit)
 
 

@@ -32,7 +32,13 @@ function deal(id: number, stage: StageKey): Deal {
 function board(cards: Deal[]): Pipeline {
   const columns = STAGES.map((stage) => {
     const inColumn = cards.filter((c) => c.stage === stage);
-    return { stage, label: stage, open: stage !== 'won' && stage !== 'lost', cards: inColumn, totals: columnTotals(inColumn) };
+    return {
+      stage,
+      label: stage,
+      open: stage !== 'won' && stage !== 'lost',
+      cards: inColumn,
+      totals: columnTotals(inColumn),
+    };
   });
   return { columns, open_totals: columnTotals(cards), closed_window_days: 90 };
 }
@@ -44,9 +50,12 @@ function stubFetch() {
     'fetch',
     vi.fn((input: RequestInfo | URL) => {
       const path = new URL(String(input), 'http://127.0.0.1').pathname;
-      if (!path.endsWith('/move')) return Promise.resolve(new Response('{"detail":"Not found."}', { status: 404 }));
+      if (!path.endsWith('/move'))
+        return Promise.resolve(new Response('{"detail":"Not found."}', { status: 404 }));
       return new Promise<Response>((resolve) => {
-        pending.set(path, () => resolve(new Response(JSON.stringify(deal(1, 'qualified')), { status: 200 })));
+        pending.set(path, () =>
+          resolve(new Response(JSON.stringify(deal(1, 'qualified')), { status: 200 })),
+        );
       });
     }),
   );

@@ -9,9 +9,18 @@ def _date(days):
 
 def test_groups_and_boundaries(client, make):
     contact = make.contact()
-    for days, label in [(-3, "older"), (-1, "yesterday"), (0, "today"), (1, "tomorrow"), (7, "day 7"), (8, "day 8")]:
+    for days, label in [
+        (-3, "older"),
+        (-1, "yesterday"),
+        (0, "today"),
+        (1, "tomorrow"),
+        (7, "day 7"),
+        (8, "day 8"),
+    ]:
         make.activity(contact_id=contact["id"], description=label, follow_up_date=_date(days))
-    make.activity(contact_id=contact["id"], description="done", follow_up_date=_date(0), follow_up_done=True)
+    make.activity(
+        contact_id=contact["id"], description="done", follow_up_date=_date(0), follow_up_done=True
+    )
     make.activity(contact_id=contact["id"], description="no date")
 
     body = client.get("/api/follow-ups").json()

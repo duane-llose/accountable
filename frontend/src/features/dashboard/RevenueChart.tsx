@@ -1,5 +1,15 @@
 import { useMemo } from 'react';
-import { Area, CartesianGrid, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  LabelList,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { MonthPoint } from '../../api/types';
 import { ChartPanel } from '../../components/ChartPanel';
 import { count, formatMonth, formatMonthYear, money, moneyShort } from '../../lib/format';
@@ -23,12 +33,16 @@ type Row = {
 
 export function toRows(months: MonthPoint[]): Row[] {
   const finished = months.filter((m) => !m.partial);
-  const highest = finished.reduce<MonthPoint | null>((best, m) => (!best || m.won_value_cents > best.won_value_cents ? m : best), null);
+  const highest = finished.reduce<MonthPoint | null>(
+    (best, m) => (!best || m.won_value_cents > best.won_value_cents ? m : best),
+    null,
+  );
   return months.map((m, i) => {
     const nextPartial = months[i + 1]?.partial ?? false;
     let tag: string | null = null;
     if (m.partial) tag = `${moneyShort(m.won_value_cents)} so far`;
-    else if (highest && m.month === highest.month && m.won_value_cents > 0) tag = moneyShort(m.won_value_cents);
+    else if (highest && m.month === highest.month && m.won_value_cents > 0)
+      tag = moneyShort(m.won_value_cents);
     return {
       month: m.month,
       label: formatMonth(m.month),
@@ -127,7 +141,13 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
                 );
               }}
             />
-            <Area type="linear" dataKey="solid" stroke="none" fill="url(#revenue-fill)" isAnimationActive={false} />
+            <Area
+              type="linear"
+              dataKey="solid"
+              stroke="none"
+              fill="url(#revenue-fill)"
+              isAnimationActive={false}
+            />
             <Line
               type="linear"
               dataKey="solid"
@@ -137,12 +157,25 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
                 // A dot on the labelled highest month, as on this month's point.
                 const row = rows[props.index as number];
                 if (!row?.tag || row.partial) return <g key={props.key} />;
-                return <circle key={props.key} cx={props.cx} cy={props.cy} r={4.5} fill={color} stroke={panel} strokeWidth={2} />;
+                return (
+                  <circle
+                    key={props.key}
+                    cx={props.cx}
+                    cy={props.cy}
+                    r={4.5}
+                    fill={color}
+                    stroke={panel}
+                    strokeWidth={2}
+                  />
+                );
               }}
               activeDot={{ r: 4.5, fill: color, stroke: panel, strokeWidth: 2 }}
               isAnimationActive={false}
             >
-              <LabelList dataKey="tag" content={(props) => <PointTag {...props} rows={rows} ink={ink} solid />} />
+              <LabelList
+                dataKey="tag"
+                content={(props) => <PointTag {...props} rows={rows} ink={ink} solid />}
+              />
             </Line>
             <Line
               type="linear"
@@ -153,12 +186,25 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
               dot={(props) => {
                 const row = rows[props.index as number];
                 if (!row?.partial) return <g key={props.key} />;
-                return <circle key={props.key} cx={props.cx} cy={props.cy} r={4.5} fill={color} stroke={panel} strokeWidth={2} />;
+                return (
+                  <circle
+                    key={props.key}
+                    cx={props.cx}
+                    cy={props.cy}
+                    r={4.5}
+                    fill={color}
+                    stroke={panel}
+                    strokeWidth={2}
+                  />
+                );
               }}
               activeDot={{ r: 4.5, fill: color, stroke: panel, strokeWidth: 2 }}
               isAnimationActive={false}
             >
-              <LabelList dataKey="tag" content={(props) => <PointTag {...props} rows={rows} ink={muted} />} />
+              <LabelList
+                dataKey="tag"
+                content={(props) => <PointTag {...props} rows={rows} ink={muted} />}
+              />
             </Line>
           </ComposedChart>
         </ResponsiveContainer>
@@ -167,7 +213,15 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
   );
 }
 
-type TagProps = { x?: unknown; y?: unknown; index?: number; value?: unknown; rows: Row[]; ink: string; solid?: boolean };
+type TagProps = {
+  x?: unknown;
+  y?: unknown;
+  index?: number;
+  value?: unknown;
+  rows: Row[];
+  ink: string;
+  solid?: boolean;
+};
 
 /** The highest month's value above its point (on the solid line), and this
  * month's "so far" (on the dashed one). */
@@ -196,6 +250,7 @@ function summary(rows: Row[]): string {
   const current = rows.find((r) => r.partial);
   const parts = ['Revenue won by month, last 12 months.'];
   if (best) parts.push(`Highest: ${formatMonthYear(best.month)}, ${money(best.value * 100)}.`);
-  if (current) parts.push(`${formatMonthYear(current.month)} so far: ${money(current.value * 100)}.`);
+  if (current)
+    parts.push(`${formatMonthYear(current.month)} so far: ${money(current.value * 100)}.`);
   return parts.join(' ');
 }

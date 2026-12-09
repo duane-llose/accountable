@@ -5,7 +5,7 @@ without a time are `YYYY-MM-DD`. Times are UTC, written with a trailing `Z`.
 """
 
 from datetime import UTC, date, datetime
-from typing import Annotated, Generic, Literal, TypeVar
+from typing import Annotated, Literal
 
 from pydantic import (
     AfterValidator,
@@ -18,8 +18,6 @@ from pydantic import (
 )
 
 from . import rules
-
-T = TypeVar("T")
 
 StageKey = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 StatusKey = Literal["lead", "qualified", "customer"]
@@ -59,7 +57,9 @@ def _utc_text(value: datetime) -> str:
 
 
 RequiredText = Annotated[str, BeforeValidator(_strip), Field(min_length=1, max_length=500)]
-OptionalText = Annotated[Annotated[str, Field(max_length=500)] | None, BeforeValidator(_blank_to_none)]
+OptionalText = Annotated[
+    Annotated[str, Field(max_length=500)] | None, BeforeValidator(_blank_to_none)
+]
 OptionalLongText = Annotated[
     Annotated[str, Field(max_length=10_000)] | None, BeforeValidator(_blank_to_none)
 ]
@@ -79,7 +79,7 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Page(Model, Generic[T]):
+class Page[T](Model):
     items: list[T]
     total: int
     page: int
@@ -269,7 +269,8 @@ class ContactUpdate(Input):
 # Activities and timelines
 
 
-class TimelineEntry(Model):
+# Read-only, so that `Activity` can narrow `kind`.
+class TimelineEntry(Model, frozen=True):
     """An activity, or a stage change made by the system."""
 
     kind: Literal["activity", "stage_change"]

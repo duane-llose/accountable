@@ -1,9 +1,8 @@
 from datetime import timedelta
 
+from accountable.db import stage_changes
 from conftest import TODAY
 from sqlalchemy import select
-
-from accountable.db import stage_changes
 
 
 def _history(engine, deal_id):
@@ -35,7 +34,8 @@ def test_hand_set_probability_survives_edits_without_stage_change(client, make):
     deal = make.deal(stage="qualified")
     client.patch(f"/api/deals/{deal['id']}", json={"probability": 33})
     updated = client.patch(
-        f"/api/deals/{deal['id']}", json={"name": "Renamed", "value_cents": 500_000, "stage": "qualified"}
+        f"/api/deals/{deal['id']}",
+        json={"name": "Renamed", "value_cents": 500_000, "stage": "qualified"},
     ).json()
     assert updated["probability"] == 33
     assert updated["name"] == "Renamed"
@@ -45,8 +45,14 @@ def test_won_and_lost_set_close_date_to_today(client, make):
     future = (TODAY + timedelta(days=40)).isoformat()
     won = make.deal(close_date=future)
     lost = make.deal(close_date=future)
-    assert client.patch(f"/api/deals/{won['id']}", json={"stage": "won"}).json()["close_date"] == TODAY.isoformat()
-    assert client.patch(f"/api/deals/{lost['id']}", json={"stage": "lost"}).json()["close_date"] == TODAY.isoformat()
+    assert (
+        client.patch(f"/api/deals/{won['id']}", json={"stage": "won"}).json()["close_date"]
+        == TODAY.isoformat()
+    )
+    assert (
+        client.patch(f"/api/deals/{lost['id']}", json={"stage": "lost"}).json()["close_date"]
+        == TODAY.isoformat()
+    )
     won_body = client.get(f"/api/deals/{won['id']}").json()
     assert won_body["probability"] == 100
     assert client.get(f"/api/deals/{lost['id']}").json()["probability"] == 0
@@ -55,7 +61,9 @@ def test_won_and_lost_set_close_date_to_today(client, make):
 def test_won_with_close_date_given_keeps_it(client, make):
     deal = make.deal()
     last_week = (TODAY - timedelta(days=7)).isoformat()
-    updated = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won", "close_date": last_week}).json()
+    updated = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "won", "close_date": last_week}
+    ).json()
     assert updated["close_date"] == last_week
 
 

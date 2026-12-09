@@ -4,7 +4,12 @@ import pytest
 def test_create_read_update(client):
     created = client.post(
         "/api/organizations",
-        json={"name": "  Larchmont Freight ", "website": "larchmont.example", "industry": "Logistics", "notes": ""},
+        json={
+            "name": "  Larchmont Freight ",
+            "website": "larchmont.example",
+            "industry": "Logistics",
+            "notes": "",
+        },
     )
     assert created.status_code == 201
     body = created.json()
@@ -74,7 +79,10 @@ def test_search_is_partial_and_ignores_case(client, make):
     make.org(name="Tessaly Foods", website="tessaly.example", industry="Retail")
 
     def names(term):
-        return [o["name"] for o in client.get("/api/organizations", params={"search": term}).json()["items"]]
+        return [
+            o["name"]
+            for o in client.get("/api/organizations", params={"search": term}).json()["items"]
+        ]
 
     assert names("LARCH") == ["Larchmont Freight"]
     assert names("halberd.ex") == ["Halberd Insurance"]
@@ -133,9 +141,8 @@ def test_unknown_sort_is_422(client):
 
 
 def test_fifty_a_page_with_total(client, engine):
-    from sqlalchemy import insert
-
     from accountable.db import organizations
+    from sqlalchemy import insert
 
     with engine.begin() as conn:
         conn.execute(insert(organizations), [{"name": f"Org {i:03d}"} for i in range(120)])
