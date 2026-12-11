@@ -60,7 +60,8 @@ export default defineConfig({
   retries: 0,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [['list']],
+  // CI also writes an HTML report, which the workflow uploads when a run fails.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
     timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone,
