@@ -235,6 +235,7 @@ Each requirement has an ID so tests and status notes can refer to it.
 - **R47** The app never needs the internet: no fonts, scripts or images are loaded from other sites.
 - **R48** The interface text follows the brand's tone: plain business English, short labels, no jargon, no exclamation marks and no emojis.
 - **R49** `npm run check` gates every change: formatting, lint, a cyclomatic complexity of at most 15 per function, types, no secrets in the repo, and every test suite with at least 80% unit test coverage. It fails if any of them fails.
+- **R50** Hooks hold the gate between full checks. A git pre-commit hook formats the staged files and refuses the commit on a lint, type or secret finding, without running the tests. For the coding agent, `npm run check:quick` runs when it finishes a turn and sends any failure back to it, once per turn, and no agent tool may edit `.env`.
 
 ## Design
 
@@ -261,6 +262,8 @@ scripts/test.mjs        every suite, then a summary (see Commands)
 scripts/check.mjs       every check and suite, then a summary (see Commands)
 scripts/steps.mjs       runs steps and summarizes them, and lists the test suites
 .gitleaks.toml          gitleaks' default rules, skipping git-ignored files
+lefthook.yml            the git pre-commit hook (R50); `npm install` installs it
+.claude/settings.json   the coding agent's hooks (R50), with their scripts in .claude/hooks/
 scripts/gen-api.mjs     writes the OpenAPI schema and generates frontend/src/api/schema.d.ts
 scripts/lib.mjs         small helpers the scripts share (Node built-ins only)
 backend/
@@ -586,6 +589,10 @@ These follow the brand's tone (R48).
   - tsc for the frontend and ty for the backend
   - gitleaks over the git history and over the files on disk. It uses the default rules and skips git-ignored files such as `.env`, `node_modules` and the database. It needs gitleaks installed.
 - `npm run check:quick`: the same without the end-to-end tests.
+- Hooks (R50), each skippable in an emergency (`git commit --no-verify`, or `/hooks` in Claude Code):
+  - `lefthook.yml`, on `git commit`: Prettier on staged frontend files and ruff's import sorting and formatting on staged Python files, re-staging the result; then, in parallel, ESLint and ruff check on the staged files, tsc, ty, and `gitleaks protect --staged`. About 6 seconds.
+  - `.claude/hooks/check-on-stop.mjs`, a Claude Code Stop hook: runs `npm run check:quick` and, if it fails, blocks the stop and hands the agent the summary and the end of each failed step's output. When the agent is already continuing because of this hook (`stop_hook_active`), it lets it stop, so it blocks at most once per turn.
+  - `.claude/hooks/protect-env.mjs`, a Claude Code PreToolUse hook: refuses Edit, MultiEdit, Write and NotebookEdit on any file named `.env`, and any shell command that names a `.env` file. `.env.example` and the like stay editable.
 - `npm run format`: Prettier for the frontend, and ruff's import sorting and formatting for the backend. Lines are up to 100 characters.
 - `npm run seed`: resets `data/accountable.db` to fresh sample data. `npm run seed -- --large` loads the performance data set.
 - `npm run gen:api`: regenerates the frontend's API types (`frontend/src/api/schema.d.ts`) from the backend's OpenAPI schema, after an API change.

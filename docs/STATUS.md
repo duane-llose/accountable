@@ -46,6 +46,7 @@ The first `npm test` on a new machine needs Playwright's browser: `npx playwrigh
   - A bug: after a keyboard drop on the pipeline, screen readers heard "dropped in its place" instead of the column and place. Fixed, with a test.
   - Frontend unit coverage went from 45% to 98% of statements (95% of branches), with tests for every page, the dashboard, the pipeline board, the app shell and the API hooks. Backend coverage is 96% of lines and branches.
 - **Tests:** 173 pytest tests, 278 Vitest tests and 39 Playwright tests, all passing.
+- **Harness, hooks (R50):** a lefthook pre-commit hook (format staged files, then lint, types and gitleaks, no tests), and two Claude Code hooks in `.claude/settings.json`: `npm run check:quick` on Stop, blocking once per turn, and a PreToolUse guard that refuses edits to `.env`. Tested by staging badly formatted, lint-failing, type-failing and secret-holding files, and by feeding sample hook events to the two scripts.
 
 ## Performance on the large data set
 
